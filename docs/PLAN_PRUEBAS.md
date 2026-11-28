@@ -21,3 +21,5 @@ Para repetir: `.\.venv_proyecto\Scripts\python.exe -B scripts\pruebas.py`. El en
 
 Antes del piloto, pruebe con cuentas separadas acceso directo a URLs y a registros de otro conductor, stock bajo dos operaciones concurrentes, retención y orden de eventos IR, recuperación tras caída de red y corte eléctrico. Para medir rendimiento, registre datos de prueba, versión, ruta, navegador, RAM, estado de caché y al menos 30 muestras por operación en cada cliente. Use como metas preliminares 500 ms de respuesta del servidor, 3 s para una pantalla y 2 s para telemetría. Aún no hay mediciones que acrediten esas metas.
 
+
+**Ensayo de demostración.** El comando `scripts/demo.py comprobar` abrió Waitress en 127.0.0.1:8000, inició sesión mediante un POST con CSRF y cookies, siguió la redirección al panel de gerencia y recuperó el CSS local. Cerró la web y el PostgreSQL de demostración al terminar.

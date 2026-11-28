@@ -20,3 +20,13 @@ En una instalación nueva, copie `.env.example` a `.env` únicamente si falta el
 
 Los comandos y los criterios para habilitar los servicios se encuentran en [operación](docs/OPERACION_MANTENIMIENTO.md). Consulte el [estado del proyecto](ESTADO_PROYECTO.md), [matriz de compatibilidad](docs/MATRIZ_COMPATIBILIDAD.md), [plan de pruebas](docs/PLAN_PRUEBAS.md), [seguridad](docs/SEGURIDAD.md), [alternativas de despliegue](docs/DESPLIEGUE_NUBE.md) y [manual para los trabajadores](docs/MANUAL_USUARIO.md).
 
+
+## Demostración local con datos sintéticos
+
+Después de la suite integrada, ejecute desde la raíz:
+
+```powershell
+.\.venv_proyecto\Scripts\python.exe -B scripts\demo.py iniciar
+```
+
+Deje esa consola abierta y abra `http://127.0.0.1:8000/cuentas/login/` en el notebook. El usuario de gerencia y su contraseña aleatoria se guardan en `acceso_demo.txt` dentro de la carpeta privada de QA más reciente que contenga `qa.dump`. Este acceso solo sirve para la demostración. Para detener la web y su instancia de PostgreSQL, pulse Ctrl+C en la misma consola o ejecute `.\.venv_proyecto\Scripts\python.exe -B scripts\demo.py detener` desde otra. Para repetir únicamente la verificación de ingreso, ejecute `.\.venv_proyecto\Scripts\python.exe -B scripts\demo.py comprobar` con la demo detenida.

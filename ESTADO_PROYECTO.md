@@ -25,3 +25,5 @@ El porcentaje es la fracción de hitos enumerados con evidencia completa. Cada h
 
 Los cambios por componente están en [CHANGELOG](CHANGELOG.md). Para repetir o interpretar las pruebas, consulte [plan y resultados](docs/PLAN_PRUEBAS.md).
 
+
+**Control Git y demostración.** Primer commit local `997d058`, 353 archivos. El análisis de rutas, formatos de clave y coincidencias con secretos conocidos pasó en los candidatos y en los blobs del índice. Se añadió después una demo reproducible de gerencia con la base sintética restaurada. La URL, el inicio y la detención están en el README.
