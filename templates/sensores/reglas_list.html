@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Reglas de monitoreo{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h2 class="mb-1">Reglas de monitoreo</h2>
+            <p class="text-muted small mb-0">
+                Las reglas evalúan las lecturas y generan alertas. No accionan equipos físicos.
+            </p>
+        </div>
+
+        {% if user.rol == "OPERARIO" or user.rol == "ADMIN" or user.is_superuser %}
+            <a href="{% url 'regla_create' %}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg"></i> Nueva regla
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Sensor</th>
+                            <th>Condición</th>
+                            <th>Umbral</th>
+                            <th>Mensaje de alerta</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in reglas %}
+                            <tr>
+                                <td class="fw-semibold">{{ r.nombre }}</td>
+                                <td>{{ r.sensor.codigo }}</td>
+                                <td>{{ r.get_condicion_display }}</td>
+                                <td>{{ r.umbral }} {{ r.sensor.unidad }}</td>
+                                <td>{{ r.mensaje }}</td>
+                                <td>
+                                    {% if r.activo %}
+                                        <span class="badge bg-success">Activa</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactiva</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if user.rol == "OPERARIO" or user.rol == "ADMIN" or user.is_superuser %}
+                                        <a href="{% url 'regla_update' r.pk %}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Editar
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-3">
+                                    No hay reglas de monitoreo definidas.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

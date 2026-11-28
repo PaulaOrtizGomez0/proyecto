@@ -1,0 +1,225 @@
+
+{% extends "base.html" %}
+
+{% block title %}Panel Conductor · Planta San Miguel{% endblock %}
+
+{% block content %}
+
+<div class="container my-4">
+
+    <div class="mb-4">
+        <h2>
+            <i class="bi bi-truck"></i>
+            Panel Conductor
+        </h2>
+
+        <p class="text-muted">
+            Gestión de rutas y seguimiento de entregas asignadas.
+        </p>
+    </div>
+
+    <!-- RESUMEN -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Rutas asignadas</h6>
+                    <h2 class="text-primary">{{ total_rutas }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Pedidos asignados</h6>
+                    <h2>{{ pedidos_asignados }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Entregados</h6>
+                    <h2 class="text-success">{{ pedidos_entregados }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Pendientes</h6>
+                    <h2 class="text-warning">{{ pedidos_pendientes }}</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RUTAS -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header fw-semibold">
+            <i class="bi bi-signpost-2"></i>
+            Mis rutas asignadas
+        </div>
+
+        <div class="card-body">
+
+            {% for ruta in rutas %}
+
+            <div class="card mb-3 border">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+
+                        <div>
+                            <h5>
+                                Ruta #{{ ruta.id }}
+                            </h5>
+
+                            <p class="text-muted mb-1">
+                                <i class="bi bi-calendar"></i>
+                                {{ ruta.fecha|date:"d/m/Y" }}
+                            </p>
+
+                            <p class="mb-1">
+                                <strong>Vehículo:</strong>
+                                {{ ruta.vehiculo.patente }}
+                                · {{ ruta.vehiculo.marca_modelo }}
+                            </p>
+
+                        </div>
+
+                        <div class="text-end">
+
+                            {% if ruta.estado == "ENTREGADA" %}
+                                <span class="badge bg-success">
+                                    Entregada
+                                </span>
+
+                            {% elif ruta.estado == "EN_CAMINO" %}
+                                <span class="badge bg-primary">
+                                    En camino
+                                </span>
+
+                            {% elif ruta.estado == "CARGADA" %}
+                                <span class="badge bg-info text-dark">
+                                    Cargada
+                                </span>
+
+                            {% else %}
+                                <span class="badge bg-warning text-dark">
+                                    Asignada
+                                </span>
+                            {% endif %}
+
+                            <p class="small text-muted mt-2 mb-0">
+                                {{ ruta.pedidos_entregados }}/{{ ruta.total_pedidos }}
+                                entregas completadas
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <h6>
+                        Pedidos de esta ruta
+                    </h6>
+
+                    {% for relacion in ruta.ruta_pedidos.all %}
+
+                    {% with pedido=relacion.pedido %}
+
+                    <div class="border rounded p-3 mb-2">
+
+                        <div class="d-flex justify-content-between flex-wrap">
+
+                            <div>
+                                <strong>
+                                    Pedido {{ pedido.numero }}
+                                </strong>
+
+                                <p class="mb-1">
+                                    {{ pedido.cliente.nombre }}
+                                </p>
+
+                                <small class="text-muted">
+                                    <i class="bi bi-geo-alt"></i>
+                                    {{ pedido.cliente.direccion }}
+                                </small>
+                            </div>
+
+                            <div>
+                                {% if pedido.estado == "ENTREGADO" %}
+                                    <span class="badge bg-success">
+                                        Entregado
+                                    </span>
+                                {% elif pedido.estado == "EN_RUTA" %}
+                                    <span class="badge bg-primary">
+                                        En ruta
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">
+                                        {{ pedido.get_estado_display }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {% endwith %}
+
+                    {% endfor %}
+
+                    <div class="d-grid mt-3">
+
+                        <a href="{% url 'logistica_ruta_detalle' ruta.pk %}"
+                           class="btn btn-primary">
+
+                            <i class="bi bi-eye"></i>
+                            Ver ruta y gestionar entregas
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="text-center py-5">
+
+                <i class="bi bi-truck display-3 text-muted"></i>
+
+                <h5 class="mt-3">
+                    No tienes rutas asignadas
+                </h5>
+
+                <p class="text-muted">
+                    Cuando administración te asigne una ruta,
+                    aparecerá aquí.
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

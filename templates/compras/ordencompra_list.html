@@ -1,0 +1,147 @@
+
+{% extends "base.html" %}
+
+{% block title %}Órdenes de compra{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h4 mb-1">Órdenes de compra</h1>
+            <p class="text-muted mb-0">
+                Administración de compras y recepción de insumos.
+            </p>
+        </div>
+
+        {% if user.is_superuser or user.rol == "ADMIN" %}
+        <a href="{% url 'compras_orden_nueva' %}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i>
+            Nueva orden
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Pendientes</p>
+                    <h3 class="mb-0 text-warning">
+                        {{ total_pendientes }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Recepcionadas</p>
+                    <h3 class="mb-0 text-success">
+                        {{ total_recepcionadas }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <strong>Historial de órdenes</strong>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Número</th>
+                            <th>Proveedor</th>
+                            <th>Fecha</th>
+                            <th>Ubicación</th>
+                            <th>Estado</th>
+                            <th class="text-end">Total</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for orden in ordenes %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ orden.numero }}</strong>
+                            </td>
+
+                            <td>{{ orden.proveedor.nombre }}</td>
+
+                            <td>{{ orden.fecha|date:"d/m/Y" }}</td>
+
+                            <td>{{ orden.ubicacion.nombre }}</td>
+
+                            <td>
+                                {% if orden.estado == "PENDIENTE" %}
+                                    <span class="badge bg-warning text-dark">
+                                        Pendiente
+                                    </span>
+                                {% elif orden.estado == "RECEPCIONADA" %}
+                                    <span class="badge bg-success">
+                                        Recepcionada
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        Cancelada
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end">
+                                ${{ orden.total|floatformat:2 }}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'compras_orden_detalle' orden.pk %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                    Ver
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7"
+                                class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                No existen órdenes de compra registradas.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

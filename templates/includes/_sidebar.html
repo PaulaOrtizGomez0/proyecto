@@ -1,0 +1,82 @@
+<div class="list-group list-group-flush">
+
+    <div class="list-group-item fw-semibold bg-light text-uppercase small">
+        Menú principal
+    </div>
+
+    {% if user.is_superuser or user.rol == "ADMIN" %}
+        <a href="{% url 'usuarios_list' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-people"></i> Usuarios
+        </a>
+        <a href="{% url 'estado_inventario' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-boxes"></i> Inventario de planta
+        </a>
+        <a href="{% url 'inventario_producto_dashboard' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-box-seam"></i> Inventario de productos
+        </a>
+        <a href="{% url 'inventario_producto_movimientos' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-clock-history"></i> Movimientos de productos
+        </a>
+        <a href="{% url 'inventario_insumos' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-tools"></i> Insumos
+        </a>
+        <a href="{% url 'inventario_movimientos' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-arrow-left-right"></i> Movimientos de insumos
+        </a>
+        <a href="{% url 'resumen_diario' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-graph-up"></i> Reportes
+        </a>
+    {% endif %}
+
+    {% if user.rol == "OPERARIO" %}
+        <a href="{% url 'estado_estanques' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-droplet-half"></i> Estanques
+        </a>
+        <a href="{% url 'sensores_dashboard' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-activity"></i> Sensores
+        </a>
+        <a href="{% url 'pedidos_hoy_operario' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-cart-check"></i> Pedidos Hoy
+        </a>
+        <a href="{% url 'inventario_producto_dashboard' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-box-seam"></i> Inventario de productos
+        </a>
+        <a href="{% url 'inventario_producto_movimientos' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-clock-history"></i> Movimientos de productos
+        </a>
+        <a href="{% url 'inventario_insumos' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-tools"></i> Insumos
+        </a>
+        <a href="{% url 'inventario_movimientos' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-arrow-left-right"></i> Movimientos de insumos
+        </a>
+    {% endif %}
+
+    {% if user.rol == "CONDUCTOR" %}
+        <a href="{% url 'pedidos_conductor' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-truck"></i> Pedidos Asignados
+        </a>
+    {% endif %}
+
+    {% if user.rol == "GERENTE" %}
+        <a href="{% url 'inventario_producto_dashboard' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-box-seam"></i> Inventario de productos
+        </a>
+        <a href="{% url 'inventario_producto_movimientos' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-clock-history"></i> Movimientos de productos
+        </a>
+        <a href="{% url 'inventario_insumos' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-tools"></i> Insumos
+        </a>
+        <a href="{% url 'inventario_movimientos' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-arrow-left-right"></i> Movimientos de insumos
+        </a>
+        <a href="{% url 'resumen_diario' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-clipboard-data"></i> Indicadores diarios
+        </a>
+        <a href="{% url 'resumen_mensual' %}" class="list-group-item list-group-item-action">
+            <i class="bi bi-calendar-check"></i> Reportes mensuales
+        </a>
+    {% endif %}
+
+</div>

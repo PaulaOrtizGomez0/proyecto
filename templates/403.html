@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Acceso denegado</h1>
+<p>{{ exception }}</p>
+
+<p>
+    <a href="{% url 'productos:catalogo_publico' %}">
+    Volver al catálogo de productos
+</a>
+
+
+       
+</p>
+{% endblock %}

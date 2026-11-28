@@ -1,0 +1,46 @@
+# Entornos virtuales
+venv/
+.venv/
+env/
+
+# Cache de Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Credenciales
+.env
+.env.*
+
+# Respaldos
+*.dump
+*.backup
+*.sql
+*.sqlite3
+*.bak*
+*.respaldo
+
+# Documentacion pendiente de revisar
+/arduino.txt
+/mqtt.txt
+/datos.txt
+/auditoria_complementaria.txt
+/plantillas_produccion_contenido.txt
+/revision_*.txt
+!requirements.txt
+
+# Archivos privados y temporales
+media/
+staticfiles/
+*.log
+
+# Configuracion del editor
+.vscode/
+.idea/
+
+.venv_proyecto/
+_privado_*.bak/
+!.env.example
+
+/respaldos/
+/firmware/planta/config_privada.h

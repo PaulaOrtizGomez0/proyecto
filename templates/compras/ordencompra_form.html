@@ -1,0 +1,319 @@
+
+{% extends "base.html" %}
+
+{% block title %}Nueva orden de compra{% endblock %}
+
+{% block content %}
+
+<div class="container" style="max-width: 1100px;">
+
+    <div class="mb-4">
+        <h1 class="h4 mb-1">Nueva orden de compra</h1>
+        <p class="text-muted">
+            Registra el proveedor, la ubicación de recepción y los insumos.
+        </p>
+    </div>
+
+    <form method="post" id="orden-form">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header bg-white">
+                <strong>Información general</strong>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    {% for field in form %}
+
+                    <div class="col-md-4">
+
+                        <label class="form-label"
+                               for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.errors %}
+                        <div class="text-danger small">
+                            {{ field.errors }}
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="alert alert-info mt-3 mb-0 small">
+                    <i class="bi bi-info-circle"></i>
+                    Toda la mercadería de esta orden será recibida
+                    en una única ubicación.
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+
+                <strong>Detalle de insumos</strong>
+
+                <button type="button"
+                        id="add-detail"
+                        class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-circle"></i>
+                    Agregar insumo
+                </button>
+
+            </div>
+
+            <div class="card-body">
+
+                {{ formset.management_form }}
+
+                {% if formset.non_form_errors %}
+                <div class="alert alert-danger">
+                    {{ formset.non_form_errors }}
+                </div>
+                {% endif %}
+
+                <div class="table-responsive">
+
+                    <table class="table align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th style="min-width:220px;">Insumo</th>
+                                <th style="min-width:130px;">Cantidad</th>
+                                <th style="min-width:160px;">Costo unitario</th>
+                                <th style="min-width:130px;">Subtotal</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="detalles-body">
+
+                            {% for detalle_form in formset %}
+
+                            <tr class="detalle-row">
+
+                                <td>
+                                    {% for hidden in detalle_form.hidden_fields %}
+                                        {{ hidden }}
+                                    {% endfor %}
+
+                                    {{ detalle_form.insumo }}
+
+                                    {% if detalle_form.insumo.errors %}
+                                    <div class="text-danger small">
+                                        {{ detalle_form.insumo.errors }}
+                                    </div>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ detalle_form.cantidad }}
+
+                                    {% if detalle_form.cantidad.errors %}
+                                    <div class="text-danger small">
+                                        {{ detalle_form.cantidad.errors }}
+                                    </div>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ detalle_form.costo_unitario }}
+
+                                    {% if detalle_form.costo_unitario.errors %}
+                                    <div class="text-danger small">
+                                        {{ detalle_form.costo_unitario.errors }}
+                                    </div>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    $<span class="subtotal">0.00</span>
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                        <tfoot class="table-light">
+
+                            <tr>
+                                <th colspan="3" class="text-end">
+                                    TOTAL DE LA ORDEN
+                                </th>
+
+                                <th>
+                                    $<span id="total-orden">0.00</span>
+                                </th>
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+                <div class="form-text">
+                    El total se calcula automáticamente.
+                    Los valores definitivos se validan y calculan
+                    nuevamente en el servidor.
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="d-flex gap-2 justify-content-end mb-4">
+
+            <a href="{% url 'compras_ordenes' %}"
+               class="btn btn-outline-secondary">
+                Cancelar
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i>
+                Crear orden de compra
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<template id="empty-form-template">
+
+    <tr class="detalle-row">
+
+        <td>
+            {% for hidden in formset.empty_form.hidden_fields %}
+                {{ hidden }}
+            {% endfor %}
+
+            {{ formset.empty_form.insumo }}
+        </td>
+
+        <td>
+            {{ formset.empty_form.cantidad }}
+        </td>
+
+        <td>
+            {{ formset.empty_form.costo_unitario }}
+        </td>
+
+        <td>
+            $<span class="subtotal">0.00</span>
+        </td>
+
+    </tr>
+
+</template>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const body = document.getElementById("detalles-body");
+
+    const totalForms = document.getElementById(
+        "id_{{ formset.prefix }}-TOTAL_FORMS"
+    );
+
+    const template = document.getElementById(
+        "empty-form-template"
+    );
+
+    const totalOrden = document.getElementById(
+        "total-orden"
+    );
+
+
+    function calcularTotales() {
+
+        let total = 0;
+
+        document.querySelectorAll(".detalle-row").forEach(row => {
+
+            const cantidad = parseFloat(
+                row.querySelector('[name$="-cantidad"]').value
+            ) || 0;
+
+            const costo = parseFloat(
+                row.querySelector('[name$="-costo_unitario"]').value
+            ) || 0;
+
+            const subtotal = cantidad * costo;
+
+            row.querySelector(".subtotal").textContent =
+                subtotal.toFixed(2);
+
+            total += subtotal;
+
+        });
+
+        totalOrden.textContent = total.toFixed(2);
+
+    }
+
+
+    document.getElementById("add-detail").addEventListener(
+        "click",
+        function () {
+
+            const index = parseInt(totalForms.value, 10);
+
+            const html = template.innerHTML.replace(
+                /__prefix__/g,
+                index
+            );
+
+            const wrapper = document.createElement("tbody");
+
+            wrapper.innerHTML = html.trim();
+
+            body.appendChild(wrapper.firstElementChild);
+
+            totalForms.value = index + 1;
+
+            calcularTotales();
+
+        }
+    );
+
+
+    body.addEventListener("input", calcularTotales);
+
+    body.addEventListener("change", calcularTotales);
+
+    calcularTotales();
+
+});
+
+</script>
+
+{% endblock %}

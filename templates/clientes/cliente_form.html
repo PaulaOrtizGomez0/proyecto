@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Nuevo cliente{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Nuevo cliente</h1>
+<div class="card shadow-sm"><div class="card-body">
+<form method="post">{% csrf_token %}
+{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+<div class="row g-3">
+{% for field in form %}<div class="col-12 col-md-6">
+{% if field.name == 'activo' %}<div class="form-check mt-4">{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+{% else %}<label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>{{ field }}{% endif %}
+{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+</div>{% endfor %}</div>
+<div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit">Guardar cliente</button><a class="btn btn-outline-secondary" href="{% url 'clientes_lista' %}">Cancelar</a></div>
+</form></div></div>
+{% endblock %}

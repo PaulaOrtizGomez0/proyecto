@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if user.is_authenticated %}
+Contacto interno - Planta San Miguel
+{% else %}
+Contacto - Planta San Miguel
+{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<h1 class="h3 mb-3">
+    {% if user.is_authenticated %}
+        Contacto y soporte interno
+    {% else %}
+        Contacto
+    {% endif %}
+</h1>
+
+<div class="row g-4">
+    <!-- Formulario -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                {% if user.is_authenticated %}
+                    <h2 class="h5 mb-2">
+                        <i class="bi bi-chat-dots me-1 text-primary"></i>
+                        Envíanos un ticket de soporte
+                    </h2>
+                    <p class="small text-muted mb-3">
+                        Usa este formulario para reportar incidencias del sistema (IoT, paneles,
+                        usuarios, datos de sensores) o para solicitar mejoras.
+                    </p>
+                {% else %}
+                    <h2 class="h5 mb-2">
+                        <i class="bi bi-chat-dots me-1 text-primary"></i>
+                        Envíanos un mensaje
+                    </h2>
+                    <p class="small text-muted mb-3">
+                        Completa el siguiente formulario y nuestro equipo se pondrá en contacto contigo
+                        para resolver tus dudas sobre pedidos, entregas o agua purificada.
+                    </p>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.nombre.label }}</label>
+                        {{ form.nombre }}
+                        <div class="text-danger small">{{ form.nombre.errors }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.correo.label }}</label>
+                        {{ form.correo }}
+                        <div class="text-danger small">{{ form.correo.errors }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.telefono.label }}</label>
+                        {{ form.telefono }}
+                        <div class="text-danger small">{{ form.telefono.errors }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            {% if user.is_authenticated %}
+                                Describe el problema o solicitud
+                            {% else %}
+                                {{ form.mensaje.label }}
+                            {% endif %}
+                        </label>
+                        {{ form.mensaje }}
+                        <div class="text-danger small">{{ form.mensaje.errors }}</div>
+                    </div>
+
+                    <button class="btn btn-primary" type="submit">
+                        {% if user.is_authenticated %}
+                            Enviar ticket
+                        {% else %}
+                            Enviar mensaje
+                        {% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información de contacto / lado derecho -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                {% if user.is_authenticated %}
+                    <h2 class="h6 text-uppercase text-muted mb-3">Canales de soporte interno</h2>
+
+                    <p class="mb-2">
+                        <i class="bi bi-envelope-gear text-primary me-2"></i>
+                        <strong>Correo soporte TI:</strong> soporte.sistema@plantasanmiguel.cl
+                    </p>
+                    <p class="mb-2">
+                        <i class="bi bi-sliders text-primary me-2"></i>
+                        <strong>Incidencias IoT / sensores:</strong> iot@plantasanmiguel.cl
+                    </p>
+                    <p class="mb-2">
+                        <i class="bi bi-people text-primary me-2"></i>
+                        <strong>Consultas de operación:</strong> jefatura.planta@plantasanmiguel.cl
+                    </p>
+
+                    <hr>
+
+                    <p class="small text-muted mb-1">
+                        Recomendaciones:
+                    </p>
+                    <ul class="small text-muted mb-0">
+                        <li>Incluye fecha y hora aproximada del problema.</li>
+                        <li>Indica el módulo afectado (planta, producción, ventas, etc.).</li>
+                        <li>Si es posible, adjunta capturas al responder el correo de soporte.</li>
+                    </ul>
+
+                {% else %}
+                    <h2 class="h6 text-uppercase text-muted mb-3">Información de contacto</h2>
+
+                    <p class="mb-2">
+                        <i class="bi bi-telephone text-primary me-2"></i>
+                        <strong>Teléfono:</strong> +56 9 1234 5678
+                    </p>
+                    <p class="mb-2">
+                        <i class="bi bi-envelope text-primary me-2"></i>
+                        <strong>Correo:</strong> contacto@plantasanmiguel.cl
+                    </p>
+                    <p class="mb-2">
+                        <i class="bi bi-geo-alt text-primary me-2"></i>
+                        <strong>Dirección:</strong> Planta San Miguel, Región de Antofagasta
+                    </p>
+
+                    <hr>
+
+                    <p class="small text-muted mb-1">
+                        Horario de atención:
+                    </p>
+                    <p class="small mb-0">
+                        Lunes a sábado, 09:00 a 19:00 hrs.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

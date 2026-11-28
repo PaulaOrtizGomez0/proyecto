@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Checkout - Datos de entrega{% endblock %}
+
+{# ========= CSS extra: Leaflet + estilo del mapa ========= #}
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'vendor/leaflet/1.9.4/dist/leaflet.css' %}">
+<style>
+    #map-direccion {
+        height: 300px;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Indicador de pasos -->
+<div class="mb-4">
+    <div class="d-flex justify-content-center align-items-center gap-3 small text-muted">
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge rounded-pill bg-primary">1</span>
+            <span>Carrito</span>
+        </div>
+        <div class="flex-grow-1 border-top" style="max-width: 80px;"></div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge rounded-pill bg-primary">2</span>
+            <span>Datos de entrega</span>
+        </div>
+        <div class="flex-grow-1 border-top" style="max-width: 80px;"></div>
+        <div class="d-flex align-items-center gap-2 text-muted">
+            <span class="badge rounded-pill bg-secondary">3</span>
+            <span>Confirmación</span>
+        </div>
+    </div>
+</div>
+
+<h1 class="h3 mb-3">Confirmar pedido</h1>
+
+{% if items %}
+<div class="row g-4">
+
+    <!-- Columna izquierda: formulario -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white border-0 pb-0">
+                <h2 class="h5 mb-1">
+                    <i class="bi bi-person-lines-fill me-1 text-primary"></i>
+                    Datos de entrega
+                </h2>
+                <p class="small text-muted mb-2">
+                    Completa la información para coordinar la entrega de tu pedido.
+                </p>
+            </div>
+            <div class="card-body pt-3">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        <strong><i class="bi bi-exclamation-triangle-fill me-1"></i> No se pudo registrar tu pedido.</strong>
+                        <ul class="mb-2 mt-2">
+                            {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        <a href="{% url 'ventas:carrito' %}" class="alert-link">Volver al carrito</a> para revisar las cantidades, si corresponde.
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <!-- Nombre -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ form.nombre.label }}</label>
+                            {{ form.nombre }}
+                            <div class="text-danger small">{{ form.nombre.errors }}</div>
+                        </div>
+
+                        <!-- Correo con icono -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ form.correo.label }}</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+                                {{ form.correo }}
+                            </div>
+                            <div class="text-danger small">{{ form.correo.errors }}</div>
+                        </div>
+
+                        <!-- Teléfono con icono -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ form.telefono.label }}</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-telephone"></i>
+                                </span>
+                                {{ form.telefono }}
+                            </div>
+                            <div class="form-text small">
+                                Ejemplo: +56 9 1234 5678
+                            </div>
+                            <div class="text-danger small">{{ form.telefono.errors }}</div>
+                        </div>
+
+                        <!-- Sector -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ form.sector_entrega.label }}</label>
+                            {{ form.sector_entrega }}
+                            <div class="text-danger small">{{ form.sector_entrega.errors }}</div>
+                        </div>
+
+                        <!-- Dirección + MAPA -->
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">{{ form.direccion.label }}</label>
+                            {{ form.direccion }}
+                            <div class="form-text small mb-2">
+                                Escribe la dirección completa manualmente. El mapa es una referencia visual de Antofagasta y no es obligatorio para confirmar el pedido.
+                            </div>
+                            <button type="button" id="mostrar-mapa" class="btn btn-sm btn-outline-primary mb-2" aria-expanded="false" aria-controls="map-direccion">Mostrar mapa de referencia</button>
+                            <div id="map-direccion" class="mt-1 d-none" aria-label="Mapa de referencia de Antofagasta"></div>
+                            <div id="map-estado" class="form-text small" role="status" aria-live="polite"></div>
+                            <div class="form-text small"><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Reportar un problema del mapa</a></div>
+                            <div class="text-danger small">{{ form.direccion.errors }}</div>
+                        </div>
+
+                        <!-- RUT -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ form.rut_numero.label }}</label>
+                            {{ form.rut_numero }}
+                            <div class="form-text small">
+                                {{ form.rut_numero.help_text }}
+                            </div>
+                            <div class="text-danger small">{{ form.rut_numero.errors }}</div>
+                        </div>
+
+                        <!-- Forma de pago -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold d-block">{{ form.forma_pago.label }}</label>
+                            <div class="d-flex flex-column gap-1 border rounded p-2">
+                                {% for radio in form.forma_pago %}
+                                <div class="form-check mb-0">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label">
+                                        {{ radio.choice_label }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div class="text-danger small">{{ form.forma_pago.errors }}</div>
+                            <div class="form-text small mt-1">
+                                El pago se realiza al momento de la entrega.
+                            </div>
+                        </div>
+
+                        <!-- Comentarios -->
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">{{ form.comentarios.label }}</label>
+                            {{ form.comentarios }}
+                            <div class="text-danger small">{{ form.comentarios.errors }}</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <a href="{% url 'ventas:carrito' %}" class="btn btn-outline-secondary">
+                            ← Volver al carrito
+                        </a>
+                        <button class="btn btn-primary px-4" type="submit">
+                            Confirmar pedido
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna derecha: resumen del pedido -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-primary text-white">
+                <h2 class="h5 mb-0">
+                    <i class="bi bi-receipt-cutoff me-1"></i>
+                    Resumen del pedido
+                </h2>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush mb-3">
+                    {% for item in items %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ item.producto.nombre }}</strong><br>
+                            <span class="small text-muted">
+                                {{ item.cantidad }} × $ {{ item.precio_unitario }}
+                                · {{ item.producto.presentacion_litros }} L
+                            </span>
+                        </div>
+                        <span class="fw-semibold">$ {{ item.subtotal }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="d-flex justify-content-between fw-bold mb-1">
+                    <span>Total a pagar:</span>
+                    <span>$ {{ total }}</span>
+                </div>
+                <p class="small text-muted mb-0 mt-1">
+                    El pago se realiza en <strong>efectivo</strong> o
+                    <strong>transferencia bancaria</strong> al momento de la entrega.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<p class="text-muted">
+    Tu carrito está vacío. Ve al
+    <a href="{% url 'productos:catalogo_publico' %}">catálogo de productos</a>
+    para comenzar.
+</p>
+{% endif %}
+
+{% endblock %}
+
+{# ========= JS extra: Leaflet + mapa referencial ========= #}
+{% block extra_js %}
+{{ block.super }}
+<script src="{% static 'vendor/leaflet/1.9.4/dist/leaflet.js' %}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const mapElement = document.getElementById("map-direccion");
+    const button = document.getElementById("mostrar-mapa");
+    const status = document.getElementById("map-estado");
+    if (!mapElement || !button || !status) return;
+
+    let map = null;
+    let marker = null;
+    let failed = false;
+    // URL oficial de teselas; no usar subdominios ni evitar la caché.
+    const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+
+    function unavailable() {
+        failed = true;
+        status.textContent = "Mapa no disponible. Puedes continuar escribiendo tu dirección manualmente.";
+        if (map) { map.remove(); map = null; }
+        mapElement.classList.add("d-none");
+        button.setAttribute("aria-expanded", "false");
+        button.textContent = "Mapa no disponible";
+        button.disabled = true;
+    }
+
+    button.addEventListener("click", function () {
+        if (failed) return;
+        if (map) {
+            const hidden = mapElement.classList.toggle("d-none");
+            button.setAttribute("aria-expanded", String(!hidden));
+            button.textContent = hidden ? "Mostrar mapa de referencia" : "Ocultar mapa";
+            if (!hidden) map.invalidateSize();
+            return;
+        }
+        if (typeof L === "undefined") { unavailable(); return; }
+        mapElement.classList.remove("d-none");
+        button.setAttribute("aria-expanded", "true");
+        button.textContent = "Ocultar mapa";
+        status.textContent = "Mapa referencial: la dirección escrita es la que se guarda en el pedido.";
+        try {
+            map = L.map(mapElement).setView([-23.65, -70.40], 13);
+            const tiles = L.tileLayer(tileUrl, {
+                maxZoom: 19,
+                referrerPolicy: "origin",
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            });
+            let failureTimer = null;
+            tiles.on("tileerror", function () {
+                // Diferir la limpieza hasta que termine el evento de Leaflet.
+                if (failureTimer === null) failureTimer = window.setTimeout(unavailable, 0);
+            });
+            tiles.addTo(map);
+            map.on("click", function (event) {
+                if (marker) marker.setLatLng(event.latlng);
+                else marker = L.marker(event.latlng).addTo(map);
+                status.textContent = "Punto referencial seleccionado. Escribe o verifica la dirección manualmente; este marcador no se guarda.";
+            });
+        } catch (error) {
+            unavailable();
+        }
+    });
+});
+</script>
+{% endblock %}

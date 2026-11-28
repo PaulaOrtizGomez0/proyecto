@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Plan de producción diaria{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 mb-1">
+            <i class="bi bi-calendar-check"></i> Producción diaria
+        </h1>
+        <p class="text-muted mb-0">
+            {{ fecha_consulta|date:"d-m-Y" }}
+        </p>
+    </div>
+
+    {% if user.is_superuser or user.rol == "ADMIN" or user.rol == "OPERARIO" %}
+    <a href="{% url 'lote_produccion_nuevo' %}"
+       class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle"></i> Nuevo lote
+    </a>
+    {% endif %}
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-auto"><label for="fecha" class="form-label">Fecha programada</label>
+        <input type="date" id="fecha" name="fecha" class="form-control" value="{{ fecha_consulta|date:'Y-m-d' }}"></div>
+    <div class="col-auto"><button class="btn btn-primary">Consultar</button></div>
+    <div class="col-auto"><a href="{% url 'plan_produccion_diaria' %}" class="btn btn-outline-secondary">Hoy</a></div>
+</form>
+{% if fecha_error %}<div class="alert alert-warning">{{ fecha_error }}</div>{% endif %}
+<div class="row g-3 mb-4">
+<div class="col-12 col-md-4"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">Litros programados</div><div class="h3 mb-0">{{ total_litros_hoy|floatformat:2 }} L</div></div></div></div>
+<div class="col-12 col-md-4"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">Litros envasados (finalizados)</div><div class="h3 mb-0">{{ litros_envasados|floatformat:2 }} L</div></div></div></div>
+<div class="col-12 col-md-4"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">Unidades envasadas (finalizados)</div><div class="h3 mb-0">{{ unidades_envasadas }}</div></div></div></div>
+<div class="col-12 col-md-4"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">Lotes registrados</div><div class="h3 mb-0">{{ total_lotes_hoy }}</div></div></div></div>
+<div class="col-12 col-md-4"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">Lotes en proceso</div><div class="h3 mb-0">{{ lotes_en_proceso_hoy }}</div></div></div></div>
+<div class="col-12 col-md-4"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">Lotes finalizados</div><div class="h3 mb-0">{{ lotes_finalizados_hoy }}</div></div></div></div>
+</div>
+<div class="card shadow-sm mb-4"><div class="card-body">
+    <strong>Cumplimiento del volumen programado:</strong>
+    {% if cumplimiento is not None %}{{ cumplimiento|floatformat:2 }}%{% else %}No aplica{% endif %}
+    <span class="ms-3">Lotes pendientes: {{ lotes_pendientes }}</span>
+    <p class="small text-muted mb-0">Solo se cuentan productos de lotes finalizados, agrupados por fecha programada. No es una medición de eficiencia de purificación.</p>
+</div></div>
+<div class="card shadow-sm">
+    <div class="card-header fw-semibold">
+        Lotes de la fecha consultada
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Lote</th>
+                        <th>Inicio</th>
+                        <th>Término</th>
+                        <th>Estanque</th>
+                        <th>Litros programados</th><th>Litros envasados</th><th>Unidades</th>
+                        <th>Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for lote in lotes_hoy %}
+                    <tr>
+                        <td>#{{ lote.id }}</td>
+                        <td>{{ lote.hora_inicio|default:"-" }}</td>
+                        <td>{{ lote.hora_fin|default:"-" }}</td>
+                        <td>{{ lote.estanque|default:"-" }}</td>
+                        <td>{{ lote.litros|floatformat:2 }} L</td><td>{{ lote.litros_envasados|floatformat:2 }} L</td><td>{{ lote.unidades_envasadas }}</td>
+
+                        <td>
+                            {% if lote.estado == "PENDIENTE" %}
+                                <span class="badge bg-secondary">Pendiente</span>
+                            {% elif lote.estado == "EN_PROCESO" %}
+                                <span class="badge bg-warning text-dark">En proceso</span>
+                            {% else %}
+                                <span class="badge bg-success">Finalizado</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'orden_produccion_detalle' lote.pk %}"
+                               class="btn btn-outline-primary btn-sm">
+                                Ver
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+                            No hay lotes programados para esta fecha.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-header fw-semibold">Producción finalizada por formato</div>
+    <div class="table-responsive"><table class="table table-hover mb-0">
+    <thead class="table-light"><tr><th>Producto</th><th>Formato</th><th>Unidades</th><th>Litros</th></tr></thead>
+    <tbody>{% for item in formatos %}<tr><td>{{ item.nombre }}</td><td>{{ item.formato }} L</td><td>{{ item.unidades }}</td><td>{{ item.litros|floatformat:2 }} L</td></tr>{% empty %}<tr><td colspan="4" class="text-muted text-center py-3">Sin productos finalizados para esta fecha.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</div>
+<div class="mt-3 d-flex flex-wrap gap-2">
+    <a href="{% url 'inventario_producto_dashboard' %}" class="btn btn-outline-success btn-sm">Inventario de productos terminados</a>
+    <a href="{% url 'ordenes_produccion_list' %}"
+       class="btn btn-outline-secondary btn-sm">
+        Consultar todos los lotes
+    </a>
+
+    {% if user.is_superuser or user.rol == "ADMIN" or user.rol == "OPERARIO" %}
+    <a href="{% url 'consumo_insumos' %}"
+       class="btn btn-outline-primary btn-sm">
+        Consultar consumos
+    </a>
+    {% endif %}
+</div>
+
+{% endblock %}

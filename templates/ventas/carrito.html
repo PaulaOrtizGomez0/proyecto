@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Carrito de compras{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Carrito de compras</h1>
+
+{% if items %}
+<div class="table-responsive mb-3">
+    <table class="table table-sm table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th class="text-center">Cantidad</th>
+                <th class="text-end">Precio unitario</th>
+                <th class="text-end">Subtotal</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>
+                    <strong>{{ item.producto.nombre }}</strong><br>
+                    <span class="small text-muted">
+                        {{ item.producto.presentacion_litros }} L
+                    </span>
+                </td>
+
+                <!-- EDITAR CANTIDAD -->
+                <td class="text-center">
+                    <form method="post" action="{% url 'ventas:carrito_actualizar' item.producto.id %}" class="d-inline">
+                        {% csrf_token %}
+                        <div class="input-group input-group-sm justify-content-center" style="max-width: 140px; margin: 0 auto;">
+                            <input
+                                type="number"
+                                name="cantidad"
+                                value="{{ item.cantidad }}"
+                                min="1"
+                                class="form-control text-center"
+                                aria-label="Cantidad"
+                            >
+                            <button class="btn btn-outline-primary" type="submit">
+                                Actualizar
+                            </button>
+                        </div>
+                    </form>
+                </td>
+
+                <td class="text-end">$ {{ item.precio_unitario }}</td>
+                <td class="text-end">$ {{ item.subtotal }}</td>
+
+                <td class="text-end">
+                    <form method="post" action="{% url 'ventas:carrito_eliminar' item.producto.id %}">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-danger" type="submit">
+                            Quitar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+        <tfoot>
+            <tr>
+                <th colspan="3" class="text-end">Total</th>
+                <th class="text-end">$ {{ total }}</th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="d-flex justify-content-between">
+    <a href="{% url 'productos:catalogo_publico' %}" class="btn btn-outline-secondary">
+        ← Seguir comprando
+    </a>
+    <a href="{% url 'ventas:checkout_publico' %}" class="btn btn-primary">
+        Continuar al checkout
+    </a>
+</div>
+
+{% else %}
+<p class="text-muted">
+    Tu carrito está vacío. Ve al
+    <a href="{% url 'productos:catalogo_publico' %}">catálogo</a> para comenzar.
+</p>
+{% endif %}
+{% endblock %}

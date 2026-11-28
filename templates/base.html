@@ -1,0 +1,213 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}Planta San Miguel{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="{% static 'vendor/bootstrap/5.3.3/dist/css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'vendor/bootstrap-icons/1.11.3/font/bootstrap-icons.css' %}" rel="stylesheet">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-semibold" href="{% url 'pages:home' %}">
+            Planta San Miguel
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar" aria-controls="mainNavbar"
+                aria-expanded="false" aria-label="Abrir menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'pages:home' %}">
+                        <i class="bi bi-house"></i> Inicio
+                    </a>
+                </li>
+
+                {% if not user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'productos:catalogo_publico' %}">
+                            <i class="bi bi-bag"></i> Catálogo
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="{% url 'ventas:carrito' %}">
+                            <i class="bi bi-cart"></i> Carrito
+                            {% if cart_item_count %}
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    {{ cart_item_count }}
+                                </span>
+                            {% endif %}
+                        </a>
+                    </li>
+                {% else %}
+
+                    {% if user.is_superuser or user.rol == "ADMIN" %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'panel_admin' %}">
+                                <i class="bi bi-speedometer2"></i> Panel Admin
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'usuarios_list' %}">
+                                <i class="bi bi-people"></i> Usuarios
+                            </a>
+                        </li>
+                    {% elif user.rol == "GERENTE" %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'panel_gerente' %}">
+                                <i class="bi bi-graph-up-arrow"></i> Panel Gerente
+                            </a>
+                        </li>
+                    {% elif user.rol == "OPERARIO" %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'panel_operario' %}">
+                                <i class="bi bi-gear-wide-connected"></i> Panel Operario
+                            </a>
+                        </li>
+                    {% elif user.rol == "CONDUCTOR" %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'panel_conductor' %}">
+                                <i class="bi bi-truck"></i> Panel Conductor
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% if user.is_superuser or user.rol == "ADMIN" or user.rol == "GERENTE" or user.rol == "OPERARIO" %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'estado_estanques' %}">
+                                <i class="bi bi-water"></i> Planta y sensores
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'plan_produccion_diaria' %}">
+                                <i class="bi bi-box-seam"></i> Producción
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'inventario_insumos' %}">
+                                <i class="bi bi-boxes"></i> Inventario
+                            </a>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'ventas:ventas_pedidos' %}"><i class="bi bi-cart"></i> Ventas</a></li>
+                    {% endif %}
+
+                    {% if user.is_superuser or user.rol == "ADMIN" or user.rol == "GERENTE" %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'reporte_resumen_diario' %}">
+                                <i class="bi bi-clipboard-data"></i> Reportes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'compras_ordenes' %}">
+                                <i class="bi bi-cart-check"></i> Compras
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'proveedores_lista' %}">
+                                <i class="bi bi-truck"></i> Proveedores
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% if user.is_superuser or user.rol == "ADMIN" or user.rol == "GERENTE" or user.rol == "OPERARIO" %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'clientes_lista' %}">
+                                <i class="bi bi-person-lines-fill"></i> Clientes
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logistica_rutas' %}">
+                            <i class="bi bi-signpost-2"></i> Rutas
+                        </a>
+                    </li>
+                {% endif %}
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'pages:ayuda' %}">Ayuda</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'pages:contacto' %}">Contacto</a>
+                </li>
+            </ul>
+
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                {% if user.is_authenticated %}
+                    <li class="nav-item me-2">
+                        <a class="nav-link position-relative" href="{% url 'notificaciones:lista' %}">
+                            <i class="bi bi-bell"></i>
+                            {% if notificaciones_no_leidas %}
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    {{ notificaciones_no_leidas }}
+                                </span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'perfil' %}">
+                            <i class="bi bi-person-circle"></i>
+                            {{ user.username }} ({{ user.get_rol_display }})
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-light btn-sm" type="submit">
+                                Cerrar sesión
+                            </button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li class="nav-item me-2">
+                        <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}">
+                            Iniciar sesión
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-light btn-sm" href="{% url 'registro_cliente' %}">
+                            Registrarse como cliente
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-3">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<main class="container my-4 flex-grow-1">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="bg-dark text-light py-3 mt-auto">
+    <div class="container text-center small">
+        Planta Purificadora San Miguel · Sistema IoT y Gestión · {% now "Y" %}
+    </div>
+</footer>
+
+<script src="{% static 'vendor/bootstrap/5.3.3/dist/js/bootstrap.bundle.min.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

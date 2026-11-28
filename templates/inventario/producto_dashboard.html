@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Inventario de productos{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Inventario de productos</h1>
+            <p class="text-muted mb-0">Existencias centralizadas de productos terminados.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'inventario_insumos' %}" class="btn btn-outline-primary">Inventario de insumos</a>
+            {% if user.is_superuser or user.rol == "ADMIN" or user.rol == "OPERARIO" %}
+                <a href="{% url 'inventario_producto_movimiento_nuevo' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i> Registrar movimiento
+                </a>
+            {% endif %}
+            <a href="{% url 'inventario_producto_movimientos' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-clock-history me-1"></i> Historial
+            </a>
+        </div>
+    </div>
+
+    {% if error_bodega %}
+        <div class="alert alert-warning">
+            <strong>No se pudo identificar la bodega central.</strong>
+            {{ error_bodega }}
+            Verifica que exista exactamente una ubicación activa de tipo BODEGA.
+        </div>
+    {% else %}
+        <div class="alert alert-light border">
+            <i class="bi bi-building me-2"></i>
+            <strong>Bodega central:</strong>
+            {{ bodega_central.codigo }} — {{ bodega_central.nombre }}
+        </div>
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Productos activos</div>
+                    <div class="fs-3 fw-semibold">{{ total_productos }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Unidades disponibles</div>
+                    <div class="fs-3 fw-semibold">{{ total_unidades }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Productos con existencias</div>
+                    <div class="fs-3 fw-semibold text-success">{{ productos_con_stock }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Productos sin existencias</div>
+                    <div class="fs-3 fw-semibold {% if productos_sin_stock %}text-danger{% endif %}">
+                        {{ productos_sin_stock }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h2 class="h5 mb-0">Existencias por producto</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Presentación</th>
+                        <th class="text-end">Precio lista</th>
+                        <th class="text-end">Stock disponible</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in productos_stock %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.producto.nombre }}</td>
+                            <td>{{ item.producto.categoria|default:"Sin categoría" }}</td>
+                            <td>{{ item.producto.presentacion_litros }} L</td>
+                            <td class="text-end">${{ item.producto.precio_lista|floatformat:0 }}</td>
+                            <td class="text-end fw-semibold">{{ item.stock_actual }}</td>
+                            <td>
+                                {% if item.stock_actual > 0 %}
+                                    <span class="badge text-bg-success">Disponible</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Sin stock</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                No hay productos activos registrados.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Movimientos recientes</h2>
+            <a href="{% url 'inventario_producto_movimientos' %}" class="small">Ver historial completo</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Movimiento</th>
+                        <th class="text-end">Cantidad</th>
+                        <th>Origen</th>
+                        <th>Responsable</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movimiento in movimientos_recientes %}
+                        <tr>
+                            <td>{{ movimiento.created_at|date:"d/m/Y H:i" }}</td>
+                            <td>{{ movimiento.producto.nombre }}</td>
+                            <td>
+                                {% if movimiento.tipo_movimiento == "ENTRADA" %}
+                                    <span class="badge text-bg-success">Entrada</span>
+                                {% else %}
+                                    <span class="badge text-bg-danger">Salida</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">{{ movimiento.cantidad }}</td>
+                            <td>{% if movimiento.lote_produccion_id %}Lote #{{ movimiento.lote_produccion_id }}{% elif movimiento.pedido_id %}Pedido {{ movimiento.pedido.numero }}{% else %}Manual / otro{% endif %}</td>
+                            <td>{{ movimiento.usuario|default:"Sistema" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">
+                                Todavía no hay movimientos de productos.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

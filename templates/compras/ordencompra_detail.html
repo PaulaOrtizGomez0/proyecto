@@ -1,0 +1,229 @@
+
+{% extends "base.html" %}
+
+{% block title %}Detalle de orden de compra{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h1 class="h4 mb-1">
+                Orden {{ orden.numero }}
+            </h1>
+
+            <p class="text-muted mb-0">
+                Detalle y recepción de mercadería.
+            </p>
+        </div>
+
+        <a href="{% url 'compras_ordenes' %}"
+           class="btn btn-outline-secondary">
+            Volver
+        </a>
+
+    </div>
+
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-white">
+            <strong>Información general</strong>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <small class="text-muted">Número de orden</small>
+                    <div class="fw-semibold">{{ orden.numero }}</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Proveedor</small>
+                    <div class="fw-semibold">
+                        {{ orden.proveedor.nombre }}
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Fecha de emisión</small>
+                    <div class="fw-semibold">
+                        {{ orden.fecha|date:"d/m/Y" }}
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Ubicación de recepción</small>
+                    <div class="fw-semibold">
+                        {{ orden.ubicacion.nombre }}
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Estado</small>
+
+                    <div>
+                        {% if orden.estado == "PENDIENTE" %}
+                            <span class="badge bg-warning text-dark">
+                                Pendiente
+                            </span>
+                        {% elif orden.estado == "RECEPCIONADA" %}
+                            <span class="badge bg-success">
+                                Recepcionada
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                Cancelada
+                            </span>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Fecha de recepción</small>
+                    <div class="fw-semibold">
+                        {% if orden.fecha_recepcion %}
+                            {{ orden.fecha_recepcion|date:"d/m/Y H:i" }}
+                        {% else %}
+                            Pendiente
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-white">
+            <strong>Insumos de la orden</strong>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Insumo</th>
+                            <th>Cantidad</th>
+                            <th>Costo unitario</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for detalle in orden.detalles.all %}
+
+                        <tr>
+
+                            <td>{{ detalle.insumo.nombre }}</td>
+
+                            <td>
+                                {{ detalle.cantidad|floatformat:2 }}
+                                {{ detalle.insumo.unidad }}
+                            </td>
+
+                            <td>
+                                ${{ detalle.costo_unitario|floatformat:2 }}
+                            </td>
+
+                            <td class="text-end">
+                                ${{ detalle.subtotal|floatformat:2 }}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="4"
+                                class="text-center text-muted">
+                                No hay insumos registrados.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="3" class="text-end">
+                                TOTAL
+                            </th>
+
+                            <th class="text-end">
+                                ${{ orden.total|floatformat:2 }}
+                            </th>
+                        </tr>
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    {% if orden.estado == "PENDIENTE" and user.rol == "ADMIN" or orden.estado == "PENDIENTE" and user.is_superuser %}
+
+    <div class="card border-warning shadow-sm">
+
+        <div class="card-body">
+
+            <h5 class="card-title">
+                <i class="bi bi-box-seam"></i>
+                Recepción de mercadería
+            </h5>
+
+            <p class="text-muted">
+                Al confirmar, las cantidades de todos los insumos
+                se incorporarán al inventario de
+                <strong>{{ orden.ubicacion.nombre }}</strong>.
+            </p>
+
+            <form method="post"
+                  action="{% url 'compras_orden_recepcionar' orden.pk %}"
+                  onsubmit="return confirm('¿Confirmas la recepción completa de esta orden? El inventario será actualizado.');">
+
+                {% csrf_token %}
+
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-circle"></i>
+                    Confirmar recepción
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% elif orden.estado == "RECEPCIONADA" %}
+
+    <div class="alert alert-success">
+        <i class="bi bi-check-circle-fill"></i>
+        Esta orden ya fue recepcionada y sus existencias
+        fueron incorporadas al inventario.
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

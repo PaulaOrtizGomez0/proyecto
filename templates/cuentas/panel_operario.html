@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Panel Operario · Planta San Miguel{% endblock %}
+
+{% block content %}
+
+<div class="container my-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>
+                <i class="bi bi-person-gear"></i>
+                Panel Operario
+            </h2>
+            <p class="text-muted mb-0">
+                Control de producción, inventario y operación de planta.
+            </p>
+        </div>
+
+        <span class="badge bg-primary">
+            {{ hoy|date:"d/m/Y" }}
+        </span>
+    </div>
+
+    <!-- INDICADORES -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 border-primary">
+                <div class="card-body">
+                    <h6 class="text-muted">Litros envasados · fecha programada de hoy</h6>
+
+                    <h2 class="text-primary">
+                        {{ litros_hoy|floatformat:2 }} L
+                    </h2>
+
+                    <small class="text-muted">
+                        {{ lotes_hoy }} lotes finalizados
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 border-info">
+                <div class="card-body">
+                    <h6 class="text-muted">Bidones disponibles para venta</h6>
+
+                    {% if stock_error %}
+                    <p class="text-danger">{{ stock_error }}</p>
+                    {% else %}
+                    <h2 class="text-info">
+                        {{ bidones_preparados }}
+                    </h2>
+
+                    <small class="text-muted">
+                        10 L: {{ stock_10 }} |
+                        20 L: {{ stock_20 }}
+                    </small>
+                    <div class="small text-muted">Físico: {{ fisico }} · Comprometido: {{ comprometido }}</div>
+                    {% endif %}
+                    <div class="small text-muted mt-2">Conteo auxiliar IR (no comercial): 10 L {{ ir_10|default_if_none:"Sin datos" }} · 20 L {{ ir_20|default_if_none:"Sin datos" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 border-danger">
+                <div class="card-body">
+                    <h6 class="text-muted">Alertas pendientes</h6>
+
+                    <h2 class="text-danger">
+                        {{ alertas_activas }}
+                    </h2>
+
+                    <small class="text-muted">
+                        Sensores activos: {{ sensores_activos }}
+                    </small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ACCESOS RÁPIDOS -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header fw-semibold">
+            <i class="bi bi-grid"></i>
+            Accesos operativos
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <a href="{% url 'estado_estanques' %}"
+                       class="btn btn-outline-primary w-100">
+                        <i class="bi bi-water"></i>
+                        Estado de planta
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="{% url 'lecturas_historial' %}"
+                       class="btn btn-outline-primary w-100">
+                        <i class="bi bi-activity"></i>
+                        Sensores
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="{% url 'inventario_insumos' %}"
+                       class="btn btn-outline-success w-100">
+                        <i class="bi bi-boxes"></i>
+                        Inventario
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="{% url 'alertas_list' %}"
+                       class="btn btn-outline-danger w-100">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Alertas
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ÚLTIMAS ALERTAS -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header fw-semibold">
+            <i class="bi bi-bell"></i>
+            Últimas alertas
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover mb-0 align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sensor</th>
+                            <th>Mensaje</th>
+                            <th>Severidad</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for alerta in ultimas_alertas %}
+
+                        <tr>
+                            <td>{{ alerta.sensor.codigo }}</td>
+
+                            <td>{{ alerta.mensaje }}</td>
+
+                            <td>
+                                {% if alerta.severidad == "CRITICA" %}
+                                    <span class="badge bg-danger">
+                                        Crítica
+                                    </span>
+                                {% elif alerta.severidad == "WARNING" %}
+                                    <span class="badge bg-warning text-dark">
+                                        Advertencia
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-info text-dark">
+                                        Informativa
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ alerta.created_at|date:"d/m/Y H:i" }}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="4"
+                                class="text-center text-muted py-4">
+                                No existen alertas pendientes.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

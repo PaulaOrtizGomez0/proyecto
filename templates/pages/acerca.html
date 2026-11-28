@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Acerca de - Planta San Miguel{% endblock %}
+
+{% block content %}
+
+<div class="container my-5">
+
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">Acerca de la Planta Purificadora San Miguel</h1>
+        <p class="lead">
+            Tecnología, monitoreo y calidad al servicio del agua purificada.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <img src="https://images.unsplash.com/photo-1523861751938-3c60866a8048?w=1200"
+                 class="img-fluid rounded shadow-sm" alt="Planta">
+        </div>
+
+        <div class="col-md-6 d-flex align-items-center">
+            <p class="fs-5">
+                Somos una planta ubicada en Antofagasta dedicada a la producción de agua purificada
+                mediante procesos de purificación y monitoreo con sensores IoT.  
+                Nuestro sistema integra:
+                <ul>
+                    <li>Monitoreo de estanques en tiempo real</li>
+                    <li>Monitoreo de nivel de agua, pH y conteo infrarrojo de bidones</li>
+                    <li>Procesos de sanitización y calidad</li>
+                    <li>Gestión de clientes, ventas y logística</li>
+                </ul>
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

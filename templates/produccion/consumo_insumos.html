@@ -1,0 +1,123 @@
+
+{% extends "base.html" %}
+
+{% block title %}Consumo de insumos{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h1 class="h4 mb-1">Consumo de insumos</h1>
+    <p class="text-muted mb-0">
+        Registrar y consultar los materiales utilizados durante la producción.
+    </p>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header fw-semibold">
+        <i class="bi bi-plus-circle"></i> Registrar nuevo consumo
+    </div>
+
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.lote.label }}</label>
+                    {{ form.lote }}
+                    {{ form.lote.errors }}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.insumo.label }}</label>
+                    {{ form.insumo }}
+                    {{ form.insumo.errors }}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.ubicacion.label }}</label>
+                    {{ form.ubicacion }}
+                    {{ form.ubicacion.errors }}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.cantidad.label }}</label>
+                    {{ form.cantidad }}
+                    {{ form.cantidad.errors }}
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">{{ form.observaciones.label }}</label>
+                    {{ form.observaciones }}
+                    {{ form.observaciones.errors }}
+                </div>
+
+            </div>
+
+            <div class="alert alert-info mt-3 mb-3">
+                <i class="bi bi-info-circle"></i>
+                Al registrar el consumo, el sistema descontará automáticamente
+                la cantidad correspondiente del inventario y guardará el movimiento.
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> Registrar consumo
+            </button>
+
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header fw-semibold">
+        Historial de consumos
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha y hora</th>
+                        <th>Lote</th>
+                        <th>Insumo</th>
+                        <th>Ubicación</th>
+                        <th>Cantidad</th>
+                        <th>Observaciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for consumo in consumos %}
+                    <tr>
+                        <td>{{ consumo.created_at|date:"d-m-Y H:i" }}</td>
+                        <td>#{{ consumo.lote_id }}</td>
+                        <td>{{ consumo.insumo.nombre }}</td>
+                        <td>{{ consumo.ubicacion.nombre }}</td>
+                        <td>
+                            {{ consumo.cantidad }} {{ consumo.insumo.unidad }}
+                        </td>
+                        <td>{{ consumo.observaciones|default:"-" }}</td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No hay consumos registrados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

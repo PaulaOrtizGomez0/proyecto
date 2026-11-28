@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Nuevo pedido{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Nuevo pedido interno</h1>
+<form method="post" class="card shadow-sm p-3">{% csrf_token %}{{ form.token }}
+{% if form.errors or lineas.errors or lineas.non_form_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}{{ form.token.errors }}{{ lineas.non_form_errors }} Revisa los campos indicados.</div>{% endif %}
+{% for field in form.visible_fields %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+<p class="text-muted">Se utiliza el sector registrado del cliente. Los precios se obtienen del catálogo; el stock se compromete al guardar.</p>
+{{ lineas.management_form }}<h2 class="h6">Productos</h2><p class="small text-muted">Completa las filas necesarias y deja las demás vacías.</p>
+{% for linea in lineas %}<div class="row g-2 mb-2"><div class="col-md-8">{{ linea.producto.label_tag }}{{ linea.producto }}{{ linea.producto.errors }}</div><div class="col-md-4">{{ linea.cantidad.label_tag }}{{ linea.cantidad }}{{ linea.cantidad.errors }}</div>{{ linea.non_field_errors }}</div>{% endfor %}
+<div class="mt-3"><button class="btn btn-primary" type="submit">Registrar pedido</button> <a class="btn btn-outline-secondary" href="{% url 'ventas:ventas_pedidos' %}">Volver</a></div></form>
+{% endblock %}

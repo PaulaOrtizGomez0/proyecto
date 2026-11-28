@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Monitoreo de Planta · Planta San Miguel{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h1 class="h4 mb-1">
+                <i class="bi bi-water"></i> Monitoreo de Planta
+            </h1>
+            <p class="text-muted mb-0">
+                Seguimiento de nivel de agua, pH y conteo de bidones mediante sensores IoT.
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-3">
+                <div class="card-header fw-semibold">
+                    Estado de estanques
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Estanque</th>
+                                    <th>Tipo</th>
+                                    <th>Capacidad</th>
+                                    <th>Nivel de agua</th>
+                                    <th>pH</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for e in estanques %}
+                                    <tr>
+                                        <td class="fw-semibold">{{ e.nombre }}</td>
+                                        <td>{{ e.get_tipo_display }}</td>
+                                        <td>{{ e.capacidad_litros|floatformat:0 }} L</td>
+                                        <td>{{ e.nivel_porcentaje|floatformat:1 }}%</td>
+                                        <td>
+                                            {% if e.ph_calibrado and e.ph_actual != None %}
+                                                {{ e.ph_actual|floatformat:2 }}
+                                            {% elif e.ph_estimado != None %}
+                                                {{ e.ph_estimado|floatformat:2 }} <small class="text-muted">(estimado)</small>
+                                            {% else %}
+                                                <span class="text-muted">Sin lectura</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if e.estado == "OK" or e.estado == "NORMAL" %}
+                                                <span class="badge bg-success">{{ e.estado }}</span>
+                                            {% elif e.estado == "ALTO" or e.estado == "BAJO" %}
+                                                <span class="badge bg-warning text-dark">{{ e.estado }}</span>
+                                            {% elif e.estado == "CRITICO" or e.estado == "ALERTA" %}
+                                                <span class="badge bg-danger">{{ e.estado }}</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ e.estado|default:"SIN DATOS" }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-3">
+                                            No hay estanques configurados.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-header fw-semibold">
+                    Sensores IoT habilitados
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Sensor</th>
+                                    <th>Tipo</th>
+                                    <th>Estanque</th>
+                                    <th>Unidad</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sensor in sensores %}
+                                    <tr>
+                                        <td class="fw-semibold">{{ sensor.codigo }}</td>
+                                        <td>{{ sensor.tipo.get_codigo_display }}</td>
+                                        <td>{{ sensor.estanque.nombre|default:"General" }}</td>
+                                        <td>{{ sensor.unidad|default:"-" }}</td>
+                                        <td>
+                                            {% if sensor.estado == "OK" %}
+                                                <span class="badge bg-success">Operativo</span>
+                                            {% elif sensor.estado == "FUERA_RANGO" %}
+                                                <span class="badge bg-danger">Fuera de rango</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Sin datos</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-3">
+                                            No hay sensores activos configurados.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-header fw-semibold">
+                    Conteo auxiliar IR (no es stock comercial)
+                </div>
+                <div class="card-body">
+                    {% if inventario %}
+                        <div class="row text-center g-2">
+                            <div class="col-6">
+                                <div class="border rounded p-3 h-100">
+                                    <div class="text-muted small">Saldo IR 10 L</div>
+                                    <div class="display-6">{{ inventario.stock_10 }}</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-3 h-100">
+                                    <div class="text-muted small">Saldo IR 20 L</div>
+                                    <div class="display-6">{{ inventario.stock_20 }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <p class="small mb-1">
+                            <strong>Contador acumulado ESP32:</strong>
+                            {{ inventario.ultimo_contador_esp|default:"Sin registro" }}
+                        </p>
+                        <p class="small text-muted mb-0">
+                            Último movimiento: {{ inventario.ultima_accion|default:"Sin movimientos registrados" }}
+                        </p>
+                    {% else %}
+                        <p class="text-muted mb-0">Todavía no hay registros del conteo IR.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">
+                    Últimos lotes de producción
+                </div>
+                <div class="card-body">
+                    {% if ultimos_lotes %}
+                        <ul class="list-group list-group-flush">
+                            {% for lote in ultimos_lotes %}
+                                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fw-semibold">
+                                            Lote #{{ lote.id }}
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ lote.fecha|date:"d-m-Y" }} ·
+                                            {{ lote.litros|default:"-" }} L
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-light text-dark">{{ lote.estado|default:"-" }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted mb-0">No hay lotes recientes.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

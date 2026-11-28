@@ -1,0 +1,758 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+
+{% block title %}Historial de lecturas{% endblock %}
+
+{% block content %}
+
+<div class="container my-4">
+
+    <!-- ENCABEZADO -->
+
+    <div class="mb-4">
+
+        <h2 class="fw-semibold mb-1">
+            Historial de lecturas
+        </h2>
+
+        <p class="text-muted mb-0">
+            Monitoreo histórico y comportamiento de los sensores IoT.
+        </p>
+
+    </div>
+
+
+    <!-- FILTRO -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form method="GET" class="row g-3 align-items-end">
+
+                <div class="col-md-6">
+
+                    <label class="form-label fw-semibold">
+                        Filtrar por sensor
+                    </label>
+
+                    <select name="sensor" class="form-select">
+
+                        <option value="">
+                            Todos los sensores
+                        </option>
+
+                        {% for sensor in sensores %}
+
+                            <option
+                                value="{{ sensor.id }}"
+                                {% if selected_sensor_id == sensor.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ sensor.codigo }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-auto">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel"></i>
+                        Filtrar
+                    </button>
+
+                    <a
+                        href="{% url 'lecturas_historial' %}"
+                        class="btn btn-outline-secondary"
+                    >
+                        Limpiar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- ESTADISTICAS -->
+
+    <div class="mb-3">
+
+        <h5 class="fw-semibold mb-1">
+            Resumen de lecturas
+        </h5>
+
+        <small class="text-muted">
+            Sensor: {{ estadisticas_sensor }}
+        </small>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <small class="text-muted">
+                        Total registros
+                    </small>
+
+                    <h3 class="fw-semibold mb-0">
+                        {{ estadisticas.total }}
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-6 col-lg">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <small class="text-muted">
+                        Última lectura
+                    </small>
+
+                    <h3 class="fw-semibold mb-0">
+
+                        {% if ultima_lectura %}
+                            {{ ultima_lectura.valor|floatformat:2 }}
+                        {% else %}
+                            --
+                        {% endif %}
+
+                    </h3>
+
+                    <small class="text-muted">
+
+                        {% if ultima_lectura %}
+                            {{ ultima_lectura.sensor.unidad }}
+                        {% endif %}
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-6 col-lg">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <small class="text-muted">
+                        Promedio
+                    </small>
+
+                    <h3 class="fw-semibold mb-0">
+
+                        {% if estadisticas.promedio != None %}
+                            {{ estadisticas.promedio|floatformat:2 }}
+                        {% else %}
+                            --
+                        {% endif %}
+
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-6 col-lg">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <small class="text-muted">
+                        Mínimo
+                    </small>
+
+                    <h3 class="fw-semibold mb-0">
+
+                        {% if estadisticas.minimo != None %}
+                            {{ estadisticas.minimo|floatformat:2 }}
+                        {% else %}
+                            --
+                        {% endif %}
+
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-6 col-lg">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <small class="text-muted">
+                        Máximo
+                    </small>
+
+                    <h3 class="fw-semibold mb-0">
+
+                        {% if estadisticas.maximo != None %}
+                            {{ estadisticas.maximo|floatformat:2 }}
+                        {% else %}
+                            --
+                        {% endif %}
+
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- GRAFICOS GENERALES -->
+
+    {% if not sensor_seleccionado %}
+
+        <!-- GRAFICO PH -->
+
+        <div class="card shadow-sm border-0 mb-4">
+
+            <div class="card-body">
+
+                <h5 class="card-title fw-semibold">
+                    Evolución del pH estimado
+                </h5>
+
+                <p class="text-muted small">
+                    Lecturas provisionales registradas desde el ESP32.
+                    No representan una medición calibrada.
+                </p>
+
+                <div style="position:relative; height:300px;">
+
+                    <canvas id="phChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- GRAFICO RAW -->
+
+        <div class="card shadow-sm border-0 mb-4">
+
+            <div class="card-body">
+
+                <h5 class="card-title fw-semibold">
+                    Comparación de señales del sensor pH
+                </h5>
+
+                <p class="text-muted small">
+                    Comparación entre señal ADC original y filtrada.
+                </p>
+
+                <div style="position:relative; height:300px;">
+
+                    <canvas id="rawChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <!-- GRAFICO DEL SENSOR SELECCIONADO -->
+
+        <div class="card shadow-sm border-0 mb-4">
+
+            <div class="card-body">
+
+                <h5 class="card-title fw-semibold">
+
+                    Evolución de {{ sensor_seleccionado.codigo }}
+
+                </h5>
+
+                <p class="text-muted small">
+
+                    Comportamiento histórico del sensor seleccionado.
+
+                </p>
+
+                <div style="position:relative; height:320px;">
+
+                    <canvas id="selectedChart"></canvas>
+
+                </div>
+
+                <p
+                    id="emptyChartMessage"
+                    class="text-muted text-center mt-3"
+                    style="display:none;"
+                >
+                    No existen lecturas para representar.
+                </p>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- TABLA -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="mb-0 fw-semibold">
+                Registro de lecturas
+            </h5>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-striped table-hover mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>Fecha / Hora</th>
+
+                        <th>Sensor</th>
+
+                        <th>Valor</th>
+
+                        <th>Unidad</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for lec in lecturas %}
+
+                        <tr>
+
+                            <td>
+                                {{ lec.fecha_hora|date:"d-m-Y H:i:s" }}
+                            </td>
+
+                            <td class="fw-semibold">
+                                {{ lec.sensor.codigo }}
+                            </td>
+
+                            <td>
+                                {{ lec.valor }}
+                            </td>
+
+                            <td>
+                                {{ lec.sensor.unidad }}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="4"
+                                class="text-center text-muted py-4">
+
+                                No hay lecturas registradas.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- PAGINACION -->
+
+        {% if is_paginated %}
+
+            <div class="card-footer bg-white">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <span class="text-muted small">
+
+                        Página {{ page_obj.number }}
+                        de {{ page_obj.paginator.num_pages }}
+
+                    </span>
+
+                    <div>
+
+                        {% if page_obj.has_previous %}
+
+                            <a
+                                class="btn btn-outline-primary btn-sm"
+                                href="?sensor={{ selected_sensor_id }}&page={{ page_obj.previous_page_number }}"
+                            >
+                                Anterior
+                            </a>
+
+                        {% endif %}
+
+                        {% if page_obj.has_next %}
+
+                            <a
+                                class="btn btn-outline-primary btn-sm"
+                                href="?sensor={{ selected_sensor_id }}&page={{ page_obj.next_page_number }}"
+                            >
+                                Siguiente
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- DATOS JSON -->
+
+{{ chart_data|json_script:"chart-data" }}
+
+
+<!-- CHART.JS -->
+
+<script src="{% static 'vendor/chart.js/4.6.2/dist/chart.umd.js' %}"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const dataElement = document.getElementById("chart-data");
+
+    if (!dataElement || typeof Chart === "undefined") {
+
+        console.error("No se pudo cargar Chart.js o los datos.");
+
+        return;
+
+    }
+
+    const datos = JSON.parse(dataElement.textContent);
+
+
+    // ======================================
+    // CONFIGURACION GENERAL
+    // ======================================
+
+    function opcionesGenerales(tituloY, min, max) {
+
+        return {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            interaction: {
+
+                intersect: false,
+
+                mode: "index"
+
+            },
+
+            plugins: {
+
+                legend: {
+
+                    position: "top"
+
+                },
+
+                tooltip: {
+
+                    enabled: true,
+
+                    mode: "index",
+
+                    intersect: false
+
+                }
+
+            },
+
+            scales: {
+
+                x: {
+
+                    ticks: {
+
+                        autoSkip: true,
+
+                        maxTicksLimit: 9,
+
+                        maxRotation: 0
+
+                    }
+
+                },
+
+                y: {
+
+                    min: min,
+
+                    max: max,
+
+                    title: {
+
+                        display: true,
+
+                        text: tituloY
+
+                    }
+
+                }
+
+            }
+
+        };
+
+    }
+
+
+    // ======================================
+    // GRAFICOS GENERALES
+    // ======================================
+
+    const phCanvas = document.getElementById("phChart");
+
+    if (phCanvas) {
+
+        new Chart(phCanvas, {
+
+            type: "line",
+
+            data: {
+
+                labels: datos.labels,
+
+                datasets: [{
+
+                    label: "pH estimado (provisional)",
+
+                    data: datos.ph,
+
+                    borderColor: "#0d6efd",
+
+                    backgroundColor: "rgba(13,110,253,0.12)",
+
+                    fill: true,
+
+                    tension: 0.3,
+
+                    pointRadius: 2,
+
+                    pointHoverRadius: 5,
+
+                    spanGaps: true
+
+                }]
+
+            },
+
+            options: opcionesGenerales("Valor pH", 0, 14)
+
+        });
+
+    }
+
+
+    // ======================================
+    // GRAFICO RAW
+    // ======================================
+
+    const rawCanvas = document.getElementById("rawChart");
+
+    if (rawCanvas) {
+
+        new Chart(rawCanvas, {
+
+            type: "line",
+
+            data: {
+
+                labels: datos.labels,
+
+                datasets: [
+
+                    {
+
+                        label: "RAW original (ADC)",
+
+                        data: datos.raw,
+
+                        borderColor: "#dc3545",
+
+                        backgroundColor: "rgba(220,53,69,0.08)",
+
+                        tension: 0.3,
+
+                        pointRadius: 2,
+
+                        spanGaps: true
+
+                    },
+
+                    {
+
+                        label: "RAW filtrado (ADC)",
+
+                        data: datos.raw_filtrado,
+
+                        borderColor: "#198754",
+
+                        backgroundColor: "rgba(25,135,84,0.08)",
+
+                        tension: 0.3,
+
+                        pointRadius: 2,
+
+                        spanGaps: true
+
+                    }
+
+                ]
+
+            },
+
+            options: opcionesGenerales("Lectura ADC", undefined, undefined)
+
+        });
+
+    }
+
+
+    // ======================================
+    // GRAFICO SENSOR INDIVIDUAL
+    // ======================================
+
+    const selectedCanvas = document.getElementById("selectedChart");
+
+    if (selectedCanvas) {
+
+        const valores = datos.selected_values || [];
+
+        const mensaje = document.getElementById("emptyChartMessage");
+
+        if (datos.labels.length === 0) {
+
+            if (mensaje) {
+                mensaje.style.display = "block";
+            }
+
+            selectedCanvas.style.display = "none";
+
+            return;
+
+        }
+
+        const esPh = datos.selected_code === "PH_ESTIMADO";
+
+        new Chart(selectedCanvas, {
+
+            type: "line",
+
+            data: {
+
+                labels: datos.labels,
+
+                datasets: [{
+
+                    label: datos.selected_code,
+
+                    data: valores,
+
+                    borderColor: "#0d6efd",
+
+                    backgroundColor: "rgba(13,110,253,0.12)",
+
+                    fill: true,
+
+                    tension: 0.3,
+
+                    pointRadius: 3,
+
+                    pointHoverRadius: 6
+
+                }]
+
+            },
+
+            options: opcionesGenerales(
+
+                "Valor (" + datos.selected_unit + ")",
+
+                esPh ? 0 : undefined,
+
+                esPh ? 14 : undefined
+
+            )
+
+        });
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

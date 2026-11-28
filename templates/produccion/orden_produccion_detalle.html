@@ -1,0 +1,580 @@
+
+{% extends "base.html" %}
+
+{% block title %}Detalle del lote #{{ lote.id }}{% endblock %}
+
+{% block content %}
+
+<!-- ENCABEZADO -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h1 class="h4 mb-1">
+            Lote de producción #{{ lote.id }}
+        </h1>
+
+        <p class="text-muted mb-0">
+            Detalle y seguimiento operativo.
+        </p>
+    </div>
+
+    <a href="{% url 'ordenes_produccion_list' %}"
+       class="btn btn-outline-secondary btn-sm">
+        Volver
+    </a>
+
+</div>
+
+
+<!-- INFORMACIÓN GENERAL Y CONTROL -->
+
+<div class="row g-3">
+
+    <div class="col-md-6">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-header fw-semibold">
+                Información general
+            </div>
+
+            <div class="card-body">
+
+                <p>
+                    <strong>Fecha:</strong>
+                    {{ lote.fecha|date:"d-m-Y" }}
+                </p>
+
+                <p>
+                    <strong>Estanque:</strong>
+                    {{ lote.estanque|default:"-" }}
+                </p>
+
+                <p>
+                    <strong>Producción:</strong>
+                    {{ lote.litros|floatformat:2 }} L
+                </p>
+
+                <p>
+                    <strong>Inicio:</strong>
+                    {{ lote.hora_inicio|default:"Pendiente" }}
+                </p>
+
+                <p>
+                    <strong>Término:</strong>
+                    {{ lote.hora_fin|default:"Pendiente" }}
+                </p>
+
+                <p>
+                    <strong>Estado:</strong>
+
+                    {% if lote.estado == "PENDIENTE" %}
+
+                        <span class="badge bg-secondary">
+                            Pendiente
+                        </span>
+
+                    {% elif lote.estado == "EN_PROCESO" %}
+
+                        <span class="badge bg-warning text-dark">
+                            En proceso
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-success">
+                            Finalizado
+                        </span>
+
+                    {% endif %}
+
+                </p>
+
+                <hr>
+
+                <strong>Observaciones:</strong>
+
+                <p class="text-muted">
+                    {{ lote.observaciones|default:"Sin observaciones." }}
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-md-6">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-header fw-semibold">
+                Control de producción
+            </div>
+
+            <div class="card-body">
+
+                {% if user.is_superuser or user.rol == "ADMIN" or user.rol == "OPERARIO" %}
+
+                    {% if lote.estado == "PENDIENTE" %}
+
+                        <p>
+                            El lote está pendiente de iniciar.
+                        </p>
+
+                        <form method="post"
+                              action="{% url 'lote_produccion_iniciar' lote.pk %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-play-fill"></i>
+                                Iniciar producción
+
+                            </button>
+
+                        </form>
+
+
+                    {% elif lote.estado == "EN_PROCESO" %}
+
+                        <p>
+                            La producción está actualmente en ejecución.
+                        </p>
+
+                        <a href="{% url 'consumo_insumos' %}"
+                           class="btn btn-outline-primary mb-3">
+
+                            <i class="bi bi-box-seam"></i>
+                            Registrar consumo
+
+                        </a>
+
+                        <p class="small text-muted">
+                            Registra primero todos los productos
+                            realmente envasados antes de finalizar.
+                        </p>
+
+                        <form method="post"
+                              action="{% url 'lote_produccion_finalizar' lote.pk %}"
+                              onsubmit="return confirm('¿Confirmas que deseas finalizar este lote e ingresar sus productos al inventario?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-success">
+
+                                <i class="bi bi-check-circle"></i>
+                                Finalizar producción
+
+                            </button>
+
+                        </form>
+
+
+                    {% else %}
+
+                        <p class="text-success fw-semibold">
+
+                            <i class="bi bi-check-circle-fill"></i>
+
+                            Este lote ya fue finalizado.
+
+                        </p>
+
+                        <p class="text-muted small">
+                            Los productos registrados fueron incorporados
+                            al inventario al finalizar el lote.
+                        </p>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <p class="text-muted">
+                        Tu perfil tiene permisos de consulta.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- PRODUCTOS ENVASADOS -->
+
+<div class="card shadow-sm mt-4">
+
+    <div class="card-header fw-semibold">
+
+        <i class="bi bi-box-seam"></i>
+
+        Productos terminados del lote
+
+    </div>
+
+    <div class="card-body">
+
+        {% if lote.estado == "EN_PROCESO" %}
+
+            {% if user.is_superuser or user.rol == "ADMIN" or user.rol == "OPERARIO" %}
+
+                <form method="post"
+                      action="{% url 'lote_producto_registrar' lote.pk %}"
+                      class="row g-3 mb-4">
+
+                    {% csrf_token %}
+
+                    <div class="col-md-6">
+
+                        <label class="form-label"
+                               for="{{ form_producto.producto.id_for_label }}">
+
+                            Producto físico
+
+                        </label>
+
+                        {{ form_producto.producto }}
+
+                        {% for error in form_producto.producto.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <div class="col-md-3">
+
+                        <label class="form-label"
+                               for="{{ form_producto.cantidad.id_for_label }}">
+
+                            Cantidad envasada
+
+                        </label>
+
+                        {{ form_producto.cantidad }}
+
+                        {% for error in form_producto.cantidad.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <div class="col-md-3 d-flex align-items-end">
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+
+                            <i class="bi bi-plus-circle"></i>
+
+                            Registrar producción
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            {% endif %}
+
+        {% endif %}
+
+
+        <!-- TABLA DE PRODUCTOS -->
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>Producto</th>
+
+                        <th>Formato</th>
+
+                        <th class="text-end">
+                            Unidades producidas
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for detalle in productos_envasados %}
+
+                        <tr>
+
+                            <td>
+                                {{ detalle.producto.nombre }}
+                            </td>
+
+                            <td>
+                                {{ detalle.producto.presentacion_litros }} L
+                            </td>
+
+                            <td class="text-end fw-semibold">
+                                {{ detalle.cantidad }}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="3"
+                                class="text-center text-muted py-4">
+
+                                Todavía no existen productos envasados
+                                registrados en este lote.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% if lote.estado == "EN_PROCESO" %}
+
+            <div class="alert alert-info mb-0">
+
+                <i class="bi bi-info-circle"></i>
+
+                Las cantidades registradas se incorporarán al inventario
+                de productos terminados cuando se finalice el lote.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- MOVIMIENTOS DE INVENTARIO -->
+
+{% if lote.estado == "FINALIZADO" %}
+
+<div class="card shadow-sm mt-4">
+
+    <div class="card-header fw-semibold">
+
+        <i class="bi bi-arrow-left-right"></i>
+
+        Movimientos de inventario generados
+
+    </div>
+
+
+    <div class="card-body p-0">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>Fecha</th>
+
+                        <th>Producto</th>
+
+                        <th>Movimiento</th>
+
+                        <th>Ubicación</th>
+
+                        <th class="text-end">Cantidad</th>
+
+                        <th>Responsable</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for movimiento in movimientos_produccion %}
+
+                        <tr>
+
+                            <td>
+                                {{ movimiento.created_at|date:"d-m-Y H:i" }}
+                            </td>
+
+                            <td>
+                                {{ movimiento.producto.nombre }}
+                            </td>
+
+                            <td>
+
+                                <span class="badge bg-success">
+                                    {{ movimiento.get_tipo_movimiento_display }}
+                                </span>
+
+                            </td>
+
+                            <td>
+                                {{ movimiento.ubicacion.nombre }}
+                            </td>
+
+                            <td class="text-end fw-semibold">
+                                +{{ movimiento.cantidad }}
+                            </td>
+
+                            <td>
+                                {{ movimiento.usuario|default:"Sistema" }}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="6"
+                                class="text-center text-muted py-4">
+
+                                No se encontraron movimientos asociados
+                                a este lote.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- CONSUMOS DE INSUMOS -->
+
+<div class="card shadow-sm mt-4">
+
+    <div class="card-header fw-semibold">
+
+        <i class="bi bi-box-seam"></i>
+
+        Consumos asociados al lote
+
+    </div>
+
+
+    <div class="card-body p-0">
+
+        <div class="table-responsive">
+
+            <table class="table table-sm table-hover mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>Fecha</th>
+
+                        <th>Insumo</th>
+
+                        <th>Ubicación</th>
+
+                        <th>Cantidad</th>
+
+                        <th>Observaciones</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for consumo in lote.consumos.all %}
+
+                        <tr>
+
+                            <td>
+                                {{ consumo.created_at|date:"d-m-Y H:i" }}
+                            </td>
+
+                            <td>
+                                {{ consumo.insumo.nombre }}
+                            </td>
+
+                            <td>
+                                {{ consumo.ubicacion.nombre }}
+                            </td>
+
+                            <td>
+                                {{ consumo.cantidad }}
+                                {{ consumo.insumo.unidad }}
+                            </td>
+
+                            <td>
+                                {{ consumo.observaciones|default:"-" }}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="5"
+                                class="text-center text-muted py-3">
+
+                                Todavía no existen consumos registrados.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

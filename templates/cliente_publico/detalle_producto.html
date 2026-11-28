@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ producto.nombre }} - Detalle{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            {% if producto.image %}
+                <img src="{{ producto.image.url }}" class="card-img-top" alt="{{ producto.nombre }}">
+            {% else %}
+                <img src="https://via.placeholder.com/600x350?text=Sin+imagen"
+                     class="card-img-top" alt="Sin imagen">
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <h1 class="h3 mb-2">{{ producto.nombre }}</h1>
+
+        {% if producto.categoria %}
+            <p>
+                <span class="badge bg-light text-secondary">
+                    {{ producto.categoria.nombre }}
+                </span>
+            </p>
+        {% endif %}
+
+        <p class="text-muted">
+            {{ producto.descripcion|default:"Sin descripción disponible." }}
+        </p>
+
+        <p class="fs-4 fw-bold mb-1">
+            $ {{ producto.precio_lista }} CLP
+        </p>
+        <p class="text-muted mb-3">
+            Presentación: {{ producto.presentacion_litros }} litros.
+        </p>
+
+        <form method="post"
+              action="{% url 'ventas:carrito_agregar' producto.pk %}"
+              class="mb-3">
+            {% csrf_token %}
+            <div class="input-group" style="max-width: 220px;">
+                <span class="input-group-text">Cantidad</span>
+                <input type="number" name="cantidad" value="1" min="1"
+                       class="form-control">
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-cart-plus"></i> Agregar
+                </button>
+            </div>
+        </form>
+
+        <a href="{% url 'productos:catalogo_publico' %}" class="btn btn-link">
+            ← Volver al catálogo
+        </a>
+    </div>
+</div>
+{% endblock %}
