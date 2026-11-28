@@ -29,20 +29,17 @@ class AuditoriaCheckoutTests(TestCase):
         session["cart"] = {str(self.producto.pk): {"cantidad": cantidad}}
         session.save()
         self.client.get(self.url)
-        self.datos["checkout_token"] = self.client.session["checkout_token"]
 
     def eventos(self):
         return LogEvento.objects.filter(modulo="VENTAS", descripcion__startswith="Nuevo pedido web ")
 
-    def test_creacion_web_registra_evento(self):
+    def test_preparar_solicitud_no_crea_registros_comerciales(self):
         self.preparar(5)
-        self.assertRedirects(self.client.post(self.url, self.datos), self.confirmacion)
-        pedido = Pedido.objects.get()
-        evento = self.eventos().get()
-        self.assertIn(pedido.numero, evento.descripcion)
-        self.assertEqual(evento.severidad, "INFO")
-        self.assertEqual(pedido.total, 10000)
-        self.assertIn(pedido.numero, self.client.session["checkout_whatsapp"]["numero"])
+        self.assertContains(self.client.post(self.url, self.datos), "Revisa tu solicitud")
+        self.assertFalse(Pedido.objects.exists())
+        self.assertFalse(DetallePedido.objects.exists())
+        self.assertFalse(Cliente.objects.exists())
+        self.assertFalse(self.eventos().exists())
         self.stock.refresh_from_db()
         self.assertEqual(self.stock.cantidad, 20)
         self.assertFalse(MovimientoStockProducto.objects.exists())
@@ -56,11 +53,11 @@ class AuditoriaCheckoutTests(TestCase):
     def test_reenvio_no_duplica_evento(self):
         self.preparar(5)
         for _ in range(2):
-            self.assertRedirects(self.client.post(self.url, self.datos), self.confirmacion)
-        self.assertEqual(Pedido.objects.count(), 1)
-        self.assertEqual(self.eventos().count(), 1)
+            self.assertContains(self.client.post(self.url, self.datos), "Abrir WhatsApp")
+        self.assertFalse(Pedido.objects.exists())
+        self.assertFalse(self.eventos().exists())
 
-    def test_fallo_whatsapp_revierte_pedido_y_evento(self):
+    def test_fallo_al_preparar_enlace_conserva_stock_y_datos(self):
         self.preparar(5)
         with patch("ventas.views.obtener_url_whatsapp", side_effect=ValueError("Fallo simulado")):
             response = self.client.post(self.url, self.datos)

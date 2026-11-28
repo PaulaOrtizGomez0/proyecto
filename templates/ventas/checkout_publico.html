@@ -33,12 +33,12 @@
         <div class="flex-grow-1 border-top" style="max-width: 80px;"></div>
         <div class="d-flex align-items-center gap-2 text-muted">
             <span class="badge rounded-pill bg-secondary">3</span>
-            <span>Confirmación</span>
+            <span>Revisión</span>
         </div>
     </div>
 </div>
 
-<h1 class="h3 mb-3">Confirmar pedido</h1>
+<h1 class="h3 mb-3">Revisar solicitud</h1>
 
 {% if items %}
 <div class="row g-4">
@@ -58,10 +58,9 @@
             <div class="card-body pt-3">
                 <form method="post" novalidate>
                     {% csrf_token %}
-                    <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
                     {% if form.non_field_errors %}
                     <div class="alert alert-danger" role="alert">
-                        <strong><i class="bi bi-exclamation-triangle-fill me-1"></i> No se pudo registrar tu pedido.</strong>
+                        <strong><i class="bi bi-exclamation-triangle-fill me-1"></i> Revisa los datos de tu solicitud.</strong>
                         <ul class="mb-2 mt-2">
                             {% for error in form.non_field_errors %}
                             <li>{{ error }}</li>
@@ -118,7 +117,7 @@
                             <label class="form-label fw-semibold">{{ form.direccion.label }}</label>
                             {{ form.direccion }}
                             <div class="form-text small mb-2">
-                                Escribe la dirección completa manualmente. El mapa es una referencia visual de Antofagasta y no es obligatorio para confirmar el pedido.
+                                Escribe la dirección completa manualmente. El mapa es una referencia visual de Antofagasta y no es obligatorio para preparar la solicitud.
                             </div>
                             <button type="button" id="mostrar-mapa" class="btn btn-sm btn-outline-primary mb-2" aria-expanded="false" aria-controls="map-direccion">Mostrar mapa de referencia</button>
                             <div id="map-direccion" class="mt-1 d-none" aria-label="Mapa de referencia de Antofagasta"></div>
@@ -169,7 +168,7 @@
                             ← Volver al carrito
                         </a>
                         <button class="btn btn-primary px-4" type="submit">
-                            Confirmar pedido
+                            Revisar solicitud
                         </button>
                     </div>
                 </form>
@@ -264,7 +263,7 @@ document.addEventListener("DOMContentLoaded", function () {
         mapElement.classList.remove("d-none");
         button.setAttribute("aria-expanded", "true");
         button.textContent = "Ocultar mapa";
-        status.textContent = "Mapa referencial: la dirección escrita es la que se guarda en el pedido.";
+        status.textContent = "Mapa referencial: la dirección escrita es la que se incluirá en el mensaje.";
         try {
             map = L.map(mapElement).setView([-23.65, -70.40], 13);
             const tiles = L.tileLayer(tileUrl, {

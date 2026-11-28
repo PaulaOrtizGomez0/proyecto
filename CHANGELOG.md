@@ -7,3 +7,5 @@
 - Firmware publicable separado de las credenciales, scripts de instalación, comprobación, respaldo y ensayo de recuperación.
 - Documentación para el servidor, los usuarios y el piloto. Se conservaron originales en respaldos locales ignorados.
 
+
+- Catálogo público según UML-03. La revisión conserva el carrito y presenta un enlace de apertura manual de WhatsApp. No persiste la solicitud ni genera pedidos comerciales o movimientos de inventario.

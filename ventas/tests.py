@@ -73,31 +73,30 @@ class CheckoutPublicoTests(TestCase):
             "comentarios": "Prueba", "rut_numero": "",
         }
 
-    def test_checkout_registra_pedido_y_whatsapp(self):
+    def test_solicitud_publica_muestra_resumen_y_enlace_manual(self):
         from urllib.parse import urlparse, parse_qs
         session = self.client.session
         session["cart"] = {str(self.producto.pk): {"cantidad": 5}}
         session.save()
         self.client.get(self.url)
-        self.datos["checkout_token"] = self.client.session["checkout_token"]
         response = self.client.post(self.url, self.datos)
-        self.assertRedirects(response, self.confirmacion)
-        solicitud = self.client.session["checkout_whatsapp"]
+        self.assertContains(response, "Abrir WhatsApp")
+        solicitud = response.context["solicitud"]
+        self.assertContains(response, solicitud["whatsapp_url"])
+        self.assertNotIn("checkout_whatsapp", self.client.session)
+        self.assertIn("no-store", response.headers["Cache-Control"])
         self.assertEqual(solicitud["items"][0]["cantidad"], 5)
         self.assertEqual(solicitud["total"], "10000.00")
         mensaje = parse_qs(urlparse(solicitud["whatsapp_url"]).query)["text"][0]
         self.assertIn("$10.000", mensaje)
-        self.assertEqual(self.client.session["cart"], {})
-        pedido = Pedido.objects.get()
-        self.assertEqual(pedido.estado, "PENDIENTE")
-        self.assertEqual(pedido.total, 10000)
-        self.assertEqual(pedido.detalles.get().cantidad, 5)
-        self.assertIn(pedido.numero, mensaje)
-        self.assertEqual(mensaje.count("NUEVO PEDIDO"), 1)
+        self.assertEqual(self.client.session["cart"][str(self.producto.pk)]["cantidad"], 5)
+        self.assertFalse(Pedido.objects.exists())
+        self.assertNotIn("numero", solicitud)
+        self.assertIn("SOLICITUD DE PEDIDO", mensaje)
         self.stock.refresh_from_db()
         self.assertEqual(self.stock.cantidad, 20)
         self.assertFalse(MovimientoStockProducto.objects.exists())
-        self.assertEqual(Cliente.objects.count(), 1)
+        self.assertFalse(Cliente.objects.exists())
 
     def test_confirmacion_sin_solicitud_redirige(self):
         from django.urls import reverse
@@ -107,7 +106,6 @@ class CheckoutPublicoTests(TestCase):
 
     def test_checkout_vacio_no_prepara_solicitud(self):
         self.client.get(self.url)
-        self.datos["checkout_token"] = self.client.session["checkout_token"]
         response = self.client.post(self.url, self.datos)
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("checkout_whatsapp", self.client.session)
@@ -118,13 +116,12 @@ class CheckoutPublicoTests(TestCase):
         session["cart"] = {str(p.pk): {"cantidad": c} for p, c in productos}
         session.save()
         self.client.get(self.url)
-        self.datos["checkout_token"] = self.client.session["checkout_token"]
 
     def test_reenvio_no_duplica_pedido(self):
         self.preparar_carrito([(self.producto, 5)])
-        self.assertRedirects(self.client.post(self.url, self.datos), self.confirmacion)
-        self.assertRedirects(self.client.post(self.url, self.datos), self.confirmacion)
-        self.assertEqual(Pedido.objects.count(), 1)
+        self.assertContains(self.client.post(self.url, self.datos), "Abrir WhatsApp")
+        self.assertContains(self.client.post(self.url, self.datos), "Abrir WhatsApp")
+        self.assertFalse(Pedido.objects.exists())
 
     def test_stock_insuficiente(self):
         self.preparar_carrito([(self.producto, 21)])
@@ -166,8 +163,8 @@ class CheckoutPublicoTests(TestCase):
     def test_cancelado_libera_compromiso(self):
         self.crear_compromiso(10, estado="CANCELADO")
         self.preparar_carrito([(self.producto, 20)])
-        self.assertRedirects(self.client.post(self.url, self.datos), self.confirmacion)
-        self.assertEqual(Pedido.objects.count(), 2)
+        self.assertContains(self.client.post(self.url, self.datos), "Abrir WhatsApp")
+        self.assertEqual(Pedido.objects.count(), 1)
         self.stock.refresh_from_db()
         self.assertEqual(self.stock.cantidad, 20)
 
@@ -182,5 +179,5 @@ class CheckoutPublicoTests(TestCase):
     def test_entregado_no_compromete_stock_nuevamente(self):
         self.crear_compromiso(10, estado="ENTREGADO")
         self.preparar_carrito([(self.producto, 20)])
-        self.assertRedirects(self.client.post(self.url, self.datos), self.confirmacion)
-        self.assertEqual(Pedido.objects.count(), 2)
+        self.assertContains(self.client.post(self.url, self.datos), "Abrir WhatsApp")
+        self.assertEqual(Pedido.objects.count(), 1)

@@ -3,11 +3,11 @@
 from urllib.parse import urlencode
 from decimal import Decimal
 import uuid
-from django.db import transaction, IntegrityError
+from django.db import IntegrityError
 from django.core.exceptions import ValidationError
 
 from django.contrib import messages
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import (
@@ -20,7 +20,7 @@ from django.views.generic import (
 from core.mixins import RolRequiredMixin
 
 from .models import Pedido
-from .services import CartService, crear_pedido_desde_carrito
+from .services import CartService, validar_stock_checkout
 from .forms import CheckoutPublicoForm
 
 from auditoria.services import registrar_evento
@@ -40,12 +40,12 @@ def formatear_pesos(valor):
 
 
 
-def construir_mensaje_whatsapp(datos, lineas, total, numero=None):
+def construir_mensaje_whatsapp(datos, lineas, total):
 
     sector = datos["sector_entrega"]
 
     lineas_mensaje = [
-        "*NUEVO PEDIDO - PLANTA SAN MIGUEL*",
+        "*SOLICITUD DE PEDIDO - PLANTA SAN MIGUEL*",
         "",
         "*DATOS DEL CLIENTE*",
         f"Nombre: {datos['nombre']}",
@@ -58,9 +58,6 @@ def construir_mensaje_whatsapp(datos, lineas, total, numero=None):
         "",
         "*PRODUCTOS SOLICITADOS*",
     ]
-
-    if numero:
-        lineas_mensaje.insert(1, f"Pedido: {numero}")
 
     for linea in lineas:
         lineas_mensaje.append(
@@ -89,19 +86,19 @@ def construir_mensaje_whatsapp(datos, lineas, total, numero=None):
 
     lineas_mensaje.extend([
         "",
-        "Hola, quisiera confirmar este pedido "
+        "Hola, quisiera consultar disponibilidad "
         "y coordinar su entrega. Gracias."
     ])
 
     return "\n".join(lineas_mensaje)
 
 
-def obtener_url_whatsapp(datos, lineas, total, numero=None):
+def obtener_url_whatsapp(datos, lineas, total):
 
     mensaje = construir_mensaje_whatsapp(
         datos,
         lineas,
-        total, numero
+        total
     )
 
     parametros = urlencode({
@@ -319,21 +316,9 @@ class CheckoutPublicoView(FormView):
         cart = CartService(self.request)
         ctx["items"] = list(cart)
         ctx["total"] = cart.total()
-        if not self.request.session.get("checkout_token"):
-            self.request.session["checkout_token"] = uuid.uuid4().hex
-        ctx["checkout_token"] = self.request.session["checkout_token"]
         return ctx
 
     def form_valid(self, form):
-        session = self.request.session
-        token = session.get("checkout_token")
-        enviado = self.request.POST.get("checkout_token")
-        if not token or enviado != token:
-            if enviado and enviado == session.get("checkout_token_consumido") and session.get("checkout_whatsapp", {}).get("numero"):
-                return redirect("ventas:pedido_confirmacion")
-            form.add_error(None, "Actualiza el formulario antes de confirmar el pedido.")
-            return self.form_invalid(form)
-
         cart = CartService(self.request)
         lineas = list(cart)
         total = sum((linea.subtotal for linea in lineas), Decimal("0.00"))
@@ -341,21 +326,14 @@ class CheckoutPublicoView(FormView):
             form.add_error(None, "El carrito está vacío o no tiene un total válido.")
             return self.form_invalid(form)
         datos = form.cleaned_data
-        numero = "WEB" + token[:17].upper()
         try:
-            with transaction.atomic():
-                pedido = crear_pedido_desde_carrito(lineas, datos, numero=numero)
-                whatsapp_url = obtener_url_whatsapp(datos, lineas, total, pedido.numero)
+            validar_stock_checkout(lineas, bloquear=False)
+            whatsapp_url = obtener_url_whatsapp(datos, lineas, total)
         except (ValidationError, ValueError) as error:
             form.add_error(None, error if isinstance(error, ValidationError) else str(error))
             return self.form_invalid(form)
-        except IntegrityError:
-            # La restricción UNIQUE del número impide repetir el mismo token.
-            form.add_error(None, "No se pudo registrar el pedido o ya fue registrado. Consulta con administración antes de reintentar.")
-            return self.form_invalid(form)
 
         solicitud = {
-            "numero": pedido.numero,
             "nombre": datos["nombre"],
             "telefono": datos["telefono"],
             "correo": datos["correo"],
@@ -381,22 +359,9 @@ class CheckoutPublicoView(FormView):
             "whatsapp_url": whatsapp_url,
         }
 
-        session["checkout_whatsapp"] = solicitud
-        session["checkout_token_consumido"] = token
-        session.pop("checkout_token", None)
-
-        # Vaciar carrito después de preparar la solicitud.
-        cart.clear()
-
-        messages.success(
-            self.request,
-            "Tu pedido fue registrado. "
-            "Envíalo por WhatsApp para coordinar la entrega."
-        )
-
-        return redirect(
-            "ventas:pedido_confirmacion"
-        )
+        response = render(self.request, "ventas/pedido_confirmacion.html", {"solicitud": solicitud})
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
 
 
 class PedidoConfirmacionView(TemplateView):

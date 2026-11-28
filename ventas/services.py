@@ -431,24 +431,19 @@ def cantidades_comprometidas():
     return dict(cantidades)
 
 
-def validar_stock_checkout(lineas):
-    """Debe ejecutarse dentro de la transacción que crea el pedido.
-
-    Bloquea las filas de stock físico en orden estable. Una segunda compra
-    espera y consulta los compromisos nuevamente después de obtener el bloqueo.
-    No descuenta stock ni crea movimientos de inventario.
-    """
+def validar_stock_checkout(lineas, *, bloquear=True):
+    """Comprueba disponibilidad. Al registrar una venta, serializa la comprobación."""
     from inventario.models import StockProducto
     from inventario.services import obtener_bodega_central
 
-    if not transaction.get_connection().in_atomic_block:
+    if bloquear and not transaction.get_connection().in_atomic_block:
         raise RuntimeError("La validación requiere una transacción activa.")
 
     bodega = obtener_bodega_central()
     cantidades, productos = _cantidades_fisicas(lineas, validar_activo=True)
-    filas = list(StockProducto.objects.select_for_update().filter(
-        ubicacion=bodega, producto_id__in=cantidades
-    ).order_by("producto_id"))
+    filas = StockProducto.objects.filter(ubicacion=bodega, producto_id__in=cantidades).order_by("producto_id")
+    if bloquear:
+        filas = filas.select_for_update()
     saldos = {fila.producto_id: fila.cantidad for fila in filas}
     comprometidos = cantidades_comprometidas()
     for pk, cantidad in cantidades.items():
