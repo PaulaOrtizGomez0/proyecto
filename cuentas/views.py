@@ -1,17 +1,15 @@
 # cuentas/views.py
 from decimal import Decimal
-from django.db.models import Sum, Count, Q
+from django.db.models import Sum
 from clientes.models import Cliente
 from planta.models import InventarioBidones
 from sensores.models import Alerta, Sensor
 from ventas.models import Pedido
-from logistica.models import RutaEntrega
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView, LogoutView
 from django.db import models
-from django.db.models import Count, Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -29,7 +27,6 @@ from inventario.services import obtener_bodega_central
 from ventas.services import cantidades_comprometidas
 from django.core.exceptions import ValidationError
 from django.db.models import F, DecimalField, ExpressionWrapper
-from logistica.models import RutaEntrega, RutaPedido
 
 from .forms import (
     PerfilUsuarioForm,
@@ -59,7 +56,6 @@ class CustomLoginView(LoginView):
             Usuario.Rol.ADMIN: "panel_admin",
             Usuario.Rol.GERENTE: "panel_gerente",
             Usuario.Rol.OPERARIO: "panel_operario",
-            Usuario.Rol.CONDUCTOR: "panel_conductor",
         }
 
         return reverse_lazy(
@@ -419,73 +415,6 @@ class PanelGerenteView(RolRequiredMixin, TemplateView):
 
 
 # ===============================================================
-# PANEL CONDUCTOR
-# ===============================================================
-
-class PanelConductorView(RolRequiredMixin, TemplateView):
-    template_name = "cuentas/panel_conductor.html"
-    rol_requerido = Usuario.Rol.CONDUCTOR
-
-    def get_context_data(self, **kwargs):
-        ctx = super().get_context_data(**kwargs)
-
-        # Cada conductor consulta exclusivamente sus rutas
-        rutas_queryset = (
-            RutaEntrega.objects
-            .filter(conductor=self.request.user)
-            .select_related("vehiculo", "conductor")
-            .prefetch_related(
-                "ruta_pedidos__pedido__cliente",
-                "ruta_pedidos__pedido__sector_entrega",
-                "ruta_pedidos__pedido__detalles__producto"
-            )
-            .annotate(
-                total_pedidos=Count(
-                    "ruta_pedidos",
-                    distinct=True
-                ),
-                pedidos_entregados=Count(
-                    "ruta_pedidos",
-                    filter=Q(
-                        ruta_pedidos__pedido__estado="ENTREGADO"
-                    ),
-                    distinct=True
-                )
-            )
-            .order_by("-fecha", "-id")
-        )
-
-        rutas = list(rutas_queryset)
-
-        ctx["rutas"] = rutas
-        ctx["total_rutas"] = len(rutas)
-
-        ctx["pedidos_asignados"] = sum(
-            ruta.total_pedidos for ruta in rutas
-        )
-
-        ctx["pedidos_entregados"] = sum(
-            ruta.pedidos_entregados for ruta in rutas
-        )
-
-        ctx["pedidos_pendientes"] = (
-            ctx["pedidos_asignados"]
-            - ctx["pedidos_entregados"]
-        )
-
-        ctx["hoy"] = timezone.localdate()
-
-        return ctx
-
-
-
-# ===============================================================
-# PANEL GERENTE
-# ===============================================================
-
-
-
-# ===============================================================
 # REDIRECCION AUTOMATICA SEGUN ROL
 # ===============================================================
 
@@ -501,7 +430,6 @@ def redirigir_por_rol(request):
         Usuario.Rol.ADMIN: "panel_admin",
         Usuario.Rol.GERENTE: "panel_gerente",
         Usuario.Rol.OPERARIO: "panel_operario",
-        Usuario.Rol.CONDUCTOR: "panel_conductor",
     }
 
     return redirect(

@@ -64,7 +64,7 @@
     </div>
 
     <div class="row g-4 mb-5">
-        {% if user.is_superuser or user.rol != "CONDUCTOR" %}
+        {% if user.is_superuser or user.rol == "ADMIN" or user.rol == "GERENTE" or user.rol == "OPERARIO" %}
         <div class="col-md-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
@@ -118,10 +118,6 @@
                     {% elif user.rol == "OPERARIO" %}
                         <a href="{% url 'panel_operario' %}" class="btn btn-primary btn-sm">
                             Ir al Panel Operario
-                        </a>
-                    {% elif user.rol == "CONDUCTOR" %}
-                        <a href="{% url 'panel_conductor' %}" class="btn btn-primary btn-sm">
-                            Ir al Panel Conductor
                         </a>
                     {% elif user.rol == "GERENTE" %}
                         <a href="{% url 'panel_gerente' %}" class="btn btn-primary btn-sm">

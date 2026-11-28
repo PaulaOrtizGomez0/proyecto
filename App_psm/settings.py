@@ -171,6 +171,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 AUTH_USER_MODEL = "cuentas.Usuario"
+AUTHENTICATION_BACKENDS = ["cuentas.backends.AccesoInternoBackend"]
 
 LOGIN_URL = "login"                     
 LOGIN_REDIRECT_URL = "home"            

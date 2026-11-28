@@ -99,7 +99,7 @@ class ClienteModuloTest(TestCase):
     def test_conductor_no_puede_listar_clientes(self):
         self.client.force_login(self.usuarios["CONDUCTOR"])
         response = self.client.get(reverse("clientes_lista"))
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 302)
 
     def test_anonimo_no_puede_listar_clientes(self):
         response = self.client.get(reverse("clientes_lista"))
@@ -234,7 +234,7 @@ class ClienteModuloTest(TestCase):
     def test_conductor_no_puede_abrir_formulario(self):
         self.client.force_login(self.usuarios["CONDUCTOR"])
         response = self.client.get(reverse("cliente_nuevo"))
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 302)
 
     def test_gerente_no_puede_crear_mediante_post(self):
         self.client.force_login(self.usuarios["GERENTE"])
@@ -261,7 +261,7 @@ class ClienteModuloTest(TestCase):
             self.datos_cliente(),
         )
 
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 302)
         self.assertEqual(
             Cliente.objects.count(), total_anterior
         )

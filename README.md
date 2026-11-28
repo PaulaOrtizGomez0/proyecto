@@ -1,6 +1,6 @@
 # Sistema Planta San Miguel
 
-Aplicación Django de gestión comercial, logística, producción y monitoreo de una planta purificadora. Los trabajadores acceden desde el navegador. PostgreSQL conserva los datos. Un proceso Django independiente recibe la telemetría de Mosquitto. Las aplicaciones de negocio comparten autenticación y auditoría.
+Aplicación Django de gestión comercial, producción y monitoreo de una planta purificadora. Los trabajadores acceden desde el navegador. PostgreSQL conserva los datos. Un proceso Django independiente recibe la telemetría de Mosquitto. Las aplicaciones de negocio comparten autenticación y auditoría.
 
 ## Instalación y verificación en el notebook
 

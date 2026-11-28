@@ -4,12 +4,16 @@ La clave de Django y el token de sensores se cargan desde variables privadas. El
 
 El token anterior estaba duplicado en una cadena de documentación de la API. Durante el diagnóstico apareció esa línea en la salida de una herramienta. Debe tratarse como expuesto y rotarse con los clientes antes de producción. Coordine la rotación de la clave de sesiones por separado. Los originales privados permiten recuperación y requieren el mismo control de acceso que las credenciales vigentes.
 
-| Rol del modelo de usuario | Comprobación en el piloto |
+## Actores y permisos del diseño objetivo
+
+| Actor | Acceso previsto en UML-00 a UML-03 |
 |---|---|
-| Administrador | Crear una cuenta de prueba y revisar límites de administración, exportaciones y auditoría. |
-| Gerente | Abrir los reportes habilitados y comprobar el alcance de los datos comerciales visibles. |
-| Operario | Registrar una operación autorizada en QA y comprobar denegación de funciones de administración. |
-| Conductor | Verificar que un segundo conductor no pueda consultar ni modificar una asignación ajena. |
+| Administrador | Sesión interna. Administra usuarios, permisos, configuraciones, clientes, productos e inventario. Consulta el monitoreo, las alertas y el historial. |
+| Gerente | Sesión interna. Consulta usuarios y permisos, configuraciones, clientes, productos, inventario, reportes y monitoreo. Su acceso de gestión interna es de lectura. |
+| Operario | Sesión interna. Consulta el panel operacional, las alertas y el historial de mediciones. Los permisos adicionales sobre gestión interna figuran pendientes en UML-01. |
+| Cliente | Acceso público al catálogo. Prepara y revisa una solicitud. Puede abrir WhatsApp y enviarla manualmente. La preparación y apertura deben conservar pedidos y existencias. |
+
+Django admite tres perfiles internos. Cliente accede al catálogo sin iniciar sesión. Las cuentas con roles históricos quedan fuera de la autenticación y sus registros se conservan. El panel de Conductor y las operaciones sobre rutas y entregas se retiraron también del administrador. Al desplegar este cambio, los usuarios internos deben iniciar sesión de nuevo por el cambio de backend. Sigue pendiente adecuar el flujo público que crea un pedido antes de abrir WhatsApp.
 
 Las pruebas existentes incluyen roles, dashboards, ventas, inventario y acceso a API. El alcance efectivo se valida por vista y objeto con cuentas de la empresa. La API de sensores utiliza una credencial compartida. El firmware histórico y el receptor mantienen MQTT sobre TCP. Para la red definitiva hacen falta cuentas y ACL por dispositivo o función, segmentación y transporte protegido compatibles con el firmware aprobado. Las credenciales opcionales del receptor por sí solas no cifran el tráfico.
 

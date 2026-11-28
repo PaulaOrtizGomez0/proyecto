@@ -52,11 +52,6 @@
         </a>
     {% endif %}
 
-    {% if user.rol == "CONDUCTOR" %}
-        <a href="{% url 'pedidos_conductor' %}" class="list-group-item list-group-item-action">
-            <i class="bi bi-truck"></i> Pedidos Asignados
-        </a>
-    {% endif %}
 
     {% if user.rol == "GERENTE" %}
         <a href="{% url 'inventario_producto_dashboard' %}" class="list-group-item list-group-item-action">

@@ -46,7 +46,7 @@ class GestionInternaTests(TestCase):
         with self.assertRaises(ValidationError): cancelar_pedido(pedido.pk, self.admin)
     def test_conductor_no_accede(self):
         self.client.force_login(self.conductor)
-        self.assertEqual(self.client.get(reverse("ventas:ventas_pedidos")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("ventas:ventas_pedidos")).status_code, 302)
     def test_admin_listado(self):
         self.client.force_login(self.admin)
         self.crear(1)

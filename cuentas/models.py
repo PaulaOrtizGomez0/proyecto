@@ -7,15 +7,13 @@ from core.utils import rut as rut_utils
 class Usuario(AbstractUser):
     """
     Usuario interno de la Planta Purificadora San Miguel.
-    Los únicos roles operativos del sistema son ADMIN, GERENTE,
-    OPERARIO y CONDUCTOR.
+    Perfiles internos: administrador, gerente y operario.
     """
 
     class Rol(models.TextChoices):
         ADMIN = "ADMIN", "Administrador"
         GERENTE = "GERENTE", "Gerente"
         OPERARIO = "OPERARIO", "Operario"
-        CONDUCTOR = "CONDUCTOR", "Conductor"
 
     ROL_CHOICES = Rol.choices
 

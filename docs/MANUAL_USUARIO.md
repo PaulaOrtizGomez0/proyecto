@@ -2,12 +2,12 @@
 
 Abra **Planta San Miguel** desde el escritorio o desde el marcador que prepare la persona a cargo. Ingrese con su cuenta individual. Si usa un computador compartido, cierre la sesión al terminar.
 
-| Trabajo | Qué comprobar antes de guardar |
+| Actor del diseño | Uso previsto |
 |---|---|
 | Administración | Seleccione la cuenta correcta y compruebe el rol asignado. |
 | Gerencia | Revise el período y los filtros en paneles e informes. |
-| Operación | Verifique el producto, la cantidad y el estanque. Ante una lectura antigua o inesperada, comuníquelo al responsable de planta. |
-| Conducción | Abra su asignación, confirme cliente y dirección, y registre el estado únicamente después del hecho. |
+| Operación | Consulte el panel de estanques, las alertas y el historial de mediciones. Ante una lectura antigua o inesperada, comuníquelo al responsable de planta. |
+| Cliente | Consulte el catálogo sin iniciar sesión. El diseño prevé revisar la solicitud y enviarla manualmente por WhatsApp. El flujo actual aún registra el pedido al preparar el enlace. |
 
 Guarde una sola vez y espere la confirmación. Si la conexión se corta, vuelva a abrir el listado y compruebe si la operación quedó registrada antes de repetirla. Si falta un menú, solicite que revisen el permiso de su cuenta.
 

@@ -26,14 +26,14 @@ class RolesUnificadosTest(TestCase):
         cls.conductor = Usuario.objects.create_user(
             username="conductor_roles_test",
             password="ClaveSegura2026!",
-            rol=Usuario.Rol.CONDUCTOR,
+            rol="CONDUCTOR",
         )
 
-    def test_solo_existen_los_cuatro_roles_definitivos(self):
+    def test_solo_existen_los_tres_roles_internos(self):
         valores = {valor for valor, etiqueta in Usuario.Rol.choices}
         self.assertEqual(
             valores,
-            {"ADMIN", "GERENTE", "OPERARIO", "CONDUCTOR"},
+            {"ADMIN", "GERENTE", "OPERARIO"},
         )
 
     def test_login_redirige_a_panel_segun_rol(self):
@@ -41,7 +41,6 @@ class RolesUnificadosTest(TestCase):
             (self.admin, "panel_admin"),
             (self.gerente, "panel_gerente"),
             (self.operario, "panel_operario"),
-            (self.conductor, "panel_conductor"),
         ]
 
         for usuario, nombre_url in casos:
@@ -63,7 +62,7 @@ class RolesUnificadosTest(TestCase):
     def test_conductor_no_accede_a_monitoreo_de_planta(self):
         self.client.force_login(self.conductor)
         respuesta = self.client.get(reverse("estado_estanques"))
-        self.assertEqual(respuesta.status_code, 403)
+        self.assertEqual(respuesta.status_code, 302)
 
     def test_gerente_puede_consultar_monitoreo_de_planta(self):
         self.client.force_login(self.gerente)
@@ -75,7 +74,5 @@ class RolesUnificadosTest(TestCase):
         respuesta = self.client.get(reverse("usuarios_list"))
         self.assertEqual(respuesta.status_code, 403)
 
-    def test_conductor_puede_consultar_rutas(self):
-        self.client.force_login(self.conductor)
-        respuesta = self.client.get(reverse("logistica_rutas"))
-        self.assertEqual(respuesta.status_code, 200)
+    def test_cuenta_historica_no_inicia_sesion(self):
+        self.assertFalse(self.client.login(username=self.conductor.username, password="ClaveSegura2026!"))

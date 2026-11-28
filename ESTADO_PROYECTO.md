@@ -27,3 +27,15 @@ Los cambios por componente están en [CHANGELOG](CHANGELOG.md). Para repetir o i
 
 
 **Control Git y demostración.** Primer commit local `997d058`, 353 archivos. El análisis de rutas, formatos de clave y coincidencias con secretos conocidos pasó en los candidatos y en los blobs del índice. Se añadió después una demo reproducible de gerencia con la base sintética restaurada. La URL, el inicio y la detención están en el README.
+
+## Verificación de la base local
+
+La conexión administrativa de solo lectura confirmó que existe `psm_db`. El catálogo devolvió cero tablas de usuario en todos los esquemas y el rol configurado `psm_user` no existe. Esto explica el fallo de acceso de Django. Ambos dumps del 24 de noviembre provienen de `psm_db` e incluyen 43 tablas y el historial de migraciones. Sus horas de creación son 01:38:38 y 03:17:44. La integridad comercial de cada copia sigue pendiente de conciliación. Antes de habilitar escrituras, restaurar en destinos privados separados y contrastar los movimientos con la planta. Mantener la base actual intacta hasta autorizar el destino definitivo.
+
+## Comparación de respaldos en el clúster privado
+
+Se restauraron ambos dumps en bases separadas, en transacciones únicas, sin importar propietarios ni permisos del servidor de origen. Ambos contienen 43 tablas. Coinciden los datos de pedidos (2), lotes (9), lecturas de sensores (4.996) e inventario de bidones. La copia de las 01:38 conserva 7 usuarios y 66 migraciones aplicadas. La de las 03:17 conserva 5 usuarios y 67 migraciones, añade el identificador histórico en auditoría y cambia la referencia a usuario de 4 registros de acceso. El historial es consistente en ambas; el código actual tiene 12 y 11 migraciones pendientes respectivamente. El estado de las secuencias también difiere. Los dos hashes SHA-256 y la comparación por tabla, con fechas y conteos, quedaron en el informe privado de la sesión. El clúster de comparación quedó detenido. Elegir el punto de recuperación depende de confirmar si las dos bajas de cuentas fueron intencionales.
+
+**Contraste con UML-00 a UML-04.** Los cuatro actores objetivo son Administrador, Gerente, Operario y Cliente público. La comparación de solo lectura confirmó que las dos cuentas ausentes en el segundo respaldo pertenecían a Auditor y Técnico, ambas activas en el primero. Ambos respaldos conservan una cuenta activa de Conductor. La copia posterior es la candidata más cercana al diseño; la intencionalidad de las bajas y el tratamiento de logística no se deducen de los diagramas. Véase la matriz de actores en docs/SEGURIDAD.md.
+
+**Retiro de logística.** Por decisión del usuario, se retiraron el rol Conductor, el panel y la gestión web y administrativa de rutas, vehículos y entregas. Se conservaron los modelos históricos y sus migraciones. La nueva migración de opciones del rol se prueba en QA. El criterio de selección de la copia operativa sigue pendiente de aprobación.

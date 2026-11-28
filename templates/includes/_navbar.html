@@ -27,12 +27,6 @@
                                 <i class="bi bi-gear-wide-connected"></i> Operario
                             </a>
                         </li>
-                    {% elif user.rol == "CONDUCTOR" %}
-                        <li class="nav-item">
-                            <a href="{% url 'panel_conductor' %}" class="nav-link">
-                                <i class="bi bi-truck"></i> Conductor
-                            </a>
-                        </li>
                     {% elif user.rol == "GERENTE" %}
                         <li class="nav-item">
                             <a href="{% url 'panel_gerente' %}" class="nav-link">

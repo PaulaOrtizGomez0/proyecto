@@ -19,7 +19,9 @@ La suite reutiliza las aplicaciones y migraciones reales, con PostgreSQL indepen
 
 Para repetir: `.\.venv_proyecto\Scripts\python.exe -B scripts\pruebas.py`. El ensayo requiere los binarios PostgreSQL 18 y Mosquitto en sus directorios de instalación de Windows. Los mensajes de desconexión de Paho durante el cierre de un cliente de QA no sustituyen la comprobación de persistencia SQL.
 
-Antes del piloto, pruebe con cuentas separadas acceso directo a URLs y a registros de otro conductor, stock bajo dos operaciones concurrentes, retención y orden de eventos IR, recuperación tras caída de red y corte eléctrico. Para medir rendimiento, registre datos de prueba, versión, ruta, navegador, RAM, estado de caché y al menos 30 muestras por operación en cada cliente. Use como metas preliminares 500 ms de respuesta del servidor, 3 s para una pantalla y 2 s para telemetría. Aún no hay mediciones que acrediten esas metas.
+Antes del piloto, pruebe con cuentas separadas acceso directo a URLs según el rol y rechazo de las antiguas rutas de logística, stock bajo dos operaciones concurrentes, retención y orden de eventos IR, recuperación tras caída de red y corte eléctrico. Para medir rendimiento, registre datos de prueba, versión, ruta, navegador, RAM, estado de caché y al menos 30 muestras por operación en cada cliente. Use como metas preliminares 500 ms de respuesta del servidor, 3 s para una pantalla y 2 s para telemetría. Aún no hay mediciones que acrediten esas metas.
 
 
 **Ensayo de demostración.** El comando `scripts/demo.py comprobar` abrió Waitress en 127.0.0.1:8000, inició sesión mediante un POST con CSRF y cookies, siguió la redirección al panel de gerencia y recuperó el CSS local. Cerró la web y el PostgreSQL de demostración al terminar.
+
+Tras retirar Conductor y logística se sustituyeron las pruebas de operación de rutas por verificaciones de su retirada y de la denegación de acceso a cuentas históricas. Suite actual: 124 pruebas aprobadas en 73,622 s sobre PostgreSQL aislado. Pasaron también las comprobaciones integradas de MQTT, HTTP y recuperación de respaldo.

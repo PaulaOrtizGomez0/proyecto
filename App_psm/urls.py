@@ -17,7 +17,6 @@ urlpatterns = [
     path("compras/", include("compras.urls")),
     path("clientes/", include("clientes.urls")),
     path("ventas/", include("ventas.urls")),
-    path("logistica/", include("logistica.urls")),
     path("reportes/", include("reportes.urls")),
     path("produccion/", include("produccion.urls")),
     path("productos/", include("productos.urls", namespace="productos")),

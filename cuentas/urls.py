@@ -8,7 +8,6 @@ from .views import (
     CustomLogoutView,
     PanelAdminView,
     PanelOperarioView,
-    PanelConductorView,
     PanelGerenteView,
     UsuarioListView,
     UsuarioCreateView,
@@ -52,11 +51,6 @@ urlpatterns = [
         name="panel_operario"
     ),
 
-    path(
-        "panel/conductor/",
-        PanelConductorView.as_view(),
-        name="panel_conductor"
-    ),
 
     path(
         "panel/gerente/",
