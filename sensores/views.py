@@ -161,7 +161,7 @@ class ReglaListView(RolRequiredMixin, ListView):
 
     model = ReglaControl
     template_name = "sensores/reglas_list.html"
-    roles_permitidos = ["ADMIN", "OPERARIO"]
+    roles_permitidos = ["ADMIN"]
     context_object_name = "reglas"
     paginate_by = 20
 
@@ -191,7 +191,7 @@ class ReglaCreateView(RolRequiredMixin, CreateView):
 
     success_url = reverse_lazy("reglas_list")
 
-    roles_permitidos = ["ADMIN", "OPERARIO"]
+    roles_permitidos = ["ADMIN"]
 
     def form_valid(self, form):
 
@@ -220,7 +220,7 @@ class ReglaUpdateView(RolRequiredMixin, UpdateView):
 
     success_url = reverse_lazy("reglas_list")
 
-    roles_permitidos = ["ADMIN", "OPERARIO"]
+    roles_permitidos = ["ADMIN"]
 
     def form_valid(self, form):
 

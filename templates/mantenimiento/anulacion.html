@@ -1,0 +1,247 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Anular mantención | San Miguel{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-exclamation-triangle text-danger"></i>
+            Anular mantención
+        </h1>
+
+        <p class="text-muted mb-0">
+            Registro de mantenimiento #{{ mantencion.pk }}
+        </p>
+    </div>
+
+    <a href="{% url 'mantenimiento:dashboard' %}?origen={{ mantencion.origen }}"
+       class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+
+</div>
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-8">
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white">
+                <h2 class="h5 fw-bold mb-0">
+                    Información de la intervención
+                </h2>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Fecha</div>
+                        <div class="fw-semibold">
+                            {{ mantencion.fecha|date:"d/m/Y" }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Tipo</div>
+                        <div class="fw-semibold">
+                            {{ mantencion.get_tipo_display }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Responsable</div>
+                        <div class="fw-semibold">
+                            {{ mantencion.responsable.username|default:"Sin identificar" }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Origen</div>
+                        <div class="fw-semibold">
+                            {{ mantencion.get_origen_display }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Costo total</div>
+                        <div class="fw-semibold">
+
+                            {% if mantencion.costo_total is not None %}
+                                ${{ mantencion.costo_total|floatformat:"0g" }}
+                            {% else %}
+                                Sin registrar
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Estado</div>
+
+                        {% if mantencion.activo %}
+                            <span class="badge text-bg-success">Válida</span>
+                        {% else %}
+                            <span class="badge text-bg-danger">Anulada</span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <h3 class="h6 fw-bold">
+                    Componentes asociados
+                </h3>
+
+                <ul class="list-group list-group-flush">
+
+                    {% for detalle in mantencion.detalles.all %}
+
+                    <li class="list-group-item px-0">
+
+                        <i class="bi bi-check2 text-primary"></i>
+
+                        {{ detalle.componente.codigo }}
+                        - {{ detalle.componente.nombre }}
+
+                    </li>
+
+                    {% endfor %}
+
+                </ul>
+
+                <hr>
+
+                <h3 class="h6 fw-bold">Observaciones originales</h3>
+
+                <p class="text-muted mb-0">
+                    {{ mantencion.observaciones|default:"Sin observaciones"|linebreaksbr }}
+                </p>
+
+            </div>
+
+        </div>
+
+        {% if form.errors %}
+
+        <div class="alert alert-danger">
+            {{ form.errors }}
+        </div>
+
+        {% endif %}
+
+        {% if puede_anular %}
+
+        <div class="card border-danger shadow-sm">
+
+            <div class="card-header bg-danger text-white">
+                <h2 class="h5 fw-bold mb-0">
+                    Confirmar anulación
+                </h2>
+            </div>
+
+            <div class="card-body">
+
+                <div class="alert alert-warning">
+
+                    <strong>Atención:</strong>
+
+                    Se anulará la intervención completa,
+                    incluyendo todos los filtros asociados.
+                    El calendario preventivo será recalculado.
+
+                    El registro original permanecerá disponible
+                    en el historial y la operación quedará
+                    registrada en auditoría.
+
+                </div>
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+
+                        <label class="form-label fw-semibold"
+                               for="{{ form.motivo.id_for_label }}">
+                            Motivo de la anulación
+                        </label>
+
+                        {{ form.motivo }}
+
+                    </div>
+
+                    <div class="form-check mb-4">
+
+                        {{ form.confirmar }}
+
+                        <label class="form-check-label"
+                               for="{{ form.confirmar.id_for_label }}">
+                            Confirmo que deseo anular esta mantención.
+                        </label>
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <button type="submit"
+                                class="btn btn-danger">
+
+                            <i class="bi bi-x-circle"></i>
+                            Confirmar anulación
+
+                        </button>
+
+                        <a href="{% url 'mantenimiento:dashboard' %}?origen={{ mantencion.origen }}"
+                           class="btn btn-outline-secondary">
+
+                            Cancelar
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% elif not mantencion.activo %}
+
+        <div class="alert alert-secondary">
+
+            <strong>Esta mantención ya fue anulada.</strong>
+
+            <hr>
+
+            Motivo:
+            {{ mantencion.motivo_anulacion|default:"Sin información"|linebreaksbr }}
+
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-warning">
+
+            <strong>Anulación restringida.</strong>
+
+            Esta mantención tiene un gasto financiero asociado.
+            Debes revisar su situación financiera antes de anularla.
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

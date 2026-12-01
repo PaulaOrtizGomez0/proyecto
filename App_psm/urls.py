@@ -3,8 +3,12 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from pages.views import HomeView
+from productos.views import imagen_producto
 
 urlpatterns = [
+    path("mantenimiento/", include("mantenimiento.urls")),
+    path("finanzas/", include("finanzas.urls")),
+    path("media/productos/<path:nombre>", imagen_producto, name="imagen_producto"),
     path("admin/", admin.site.urls),
     path("", HomeView.as_view(), name="home"),
     path("api/iot/", include("sensores.api_urls")),
@@ -27,7 +31,6 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 handler403 = "core.views.error_403_view"
 handler404 = "core.views.error_404_view"

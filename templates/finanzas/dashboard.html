@@ -1,0 +1,477 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Dashboard financiero | San Miguel{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+
+    <h1 class="h3 fw-bold mb-1">
+        <i class="bi bi-graph-up-arrow text-primary"></i>
+        Dashboard financiero
+    </h1>
+
+    <p class="text-muted mb-0">
+        Control de gastos y seguimiento financiero de la planta.
+    </p>
+
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-body">
+
+        <form method="get">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold"
+                           for="{{ form.desde.id_for_label }}">
+                        Fecha inicial
+                    </label>
+                    {{ form.desde }}
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold"
+                           for="{{ form.hasta.id_for_label }}">
+                        Fecha final
+                    </label>
+                    {{ form.hasta }}
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold"
+                           for="{{ form.origen.id_for_label }}">
+                        Origen de los datos
+                    </label>
+                    {{ form.origen }}
+                </div>
+
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel"></i>
+                        Aplicar filtros
+                    </button>
+                </div>
+
+            </div>
+
+            {% if form.errors %}
+
+            <div class="alert alert-danger mt-3 mb-0">
+                {{ form.errors }}
+            </div>
+
+            {% endif %}
+
+        </form>
+
+    </div>
+
+</div>
+
+{% if resumen %}
+
+{% if resumen.origen == "SIMULADO" %}
+
+<div class="alert alert-warning">
+    <i class="bi bi-info-circle"></i>
+    <strong>Modo simulaci&oacute;n.</strong>
+    Los montos corresponden a datos de demostraci&oacute;n.
+    No representan gastos reales acreditados.
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+    <i class="bi bi-shield-check"></i>
+    <strong>Modo real.</strong>
+    Se muestran exclusivamente gastos registrados como reales.
+</div>
+
+{% endif %}
+
+<div class="mb-3 text-muted small">
+
+    Per&iacute;odo seleccionado:
+    <strong>
+        {{ resumen.desde|date:"d/m/Y" }}
+        al
+        {{ resumen.hasta|date:"d/m/Y" }}
+    </strong>
+
+</div>
+
+{% if not resumen.hay_registros %}
+
+<div class="alert alert-secondary">
+
+    <i class="bi bi-exclamation-circle"></i>
+
+    No existen gastos devengados registrados para este per&iacute;odo.
+    Esto no significa necesariamente que la empresa no haya tenido gastos.
+
+</div>
+
+{% endif %}
+
+<div class="row g-3 mb-4">
+
+    <div class="col-sm-6 col-xl-3">
+
+        <div class="card border-0 shadow-sm h-100 indicador-finanzas">
+
+            <div class="card-body">
+
+                <i class="bi bi-receipt fs-3 text-primary"></i>
+
+                <div class="text-muted mt-2">
+                    Gastos devengados
+                </div>
+
+                <div class="fs-3 fw-bold">
+                    ${{ resumen.total_devengado|floatformat:"0g" }}
+                </div>
+
+                <div class="small text-muted">
+                    Obligaciones del per&iacute;odo
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+
+        <div class="card border-0 shadow-sm h-100 indicador-finanzas">
+
+            <div class="card-body">
+
+                <i class="bi bi-wallet2 fs-3 text-success"></i>
+
+                <div class="text-muted mt-2">
+                    Pagos del per&iacute;odo
+                </div>
+
+                <div class="fs-3 fw-bold">
+                    ${{ resumen.total_pagado_periodo|floatformat:"0g" }}
+                </div>
+
+                <div class="small text-muted">
+                    {{ resumen.cantidad_pagos_periodo }} pagos registrados
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+
+        <div class="card border-0 shadow-sm h-100 indicador-finanzas">
+
+            <div class="card-body">
+
+                <i class="bi bi-clock-history fs-3 text-warning"></i>
+
+                <div class="text-muted mt-2">
+                    Pendientes actuales
+                </div>
+
+                <div class="fs-3 fw-bold">
+                    ${{ resumen.total_pendiente|floatformat:"0g" }}
+                </div>
+
+                <div class="small text-muted">
+                    {{ resumen.cantidad_pendiente }} gastos pendientes
+                    del per&iacute;odo seleccionado
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+
+        <div class="card border-0 shadow-sm h-100 indicador-finanzas">
+
+            <div class="card-body">
+
+                <i class="bi bi-journal-text fs-3 text-primary"></i>
+
+                <div class="text-muted mt-2">
+                    Gastos registrados
+                </div>
+
+                <div class="fs-3 fw-bold">
+                    {{ resumen.cantidad_gastos }}
+                </div>
+
+                <div class="small text-muted">
+                    {{ resumen.cantidad_pagada }} pagados y
+                    {{ resumen.cantidad_pendiente }} pendientes
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-8">
+
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-header bg-white">
+
+                <h2 class="h5 fw-bold mb-0">
+                    <i class="bi bi-bar-chart text-primary"></i>
+                    Distribuci&oacute;n de gastos operacionales
+                </h2>
+
+            </div>
+
+            <div class="card-body">
+
+                {% for categoria in resumen.categorias %}
+
+                <div class="mb-4">
+
+                    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+
+                        <span class="fw-semibold">
+                            {{ categoria.categoria__nombre }}
+                        </span>
+
+                        <span>
+                            <strong>
+                                ${{ categoria.total|floatformat:"0g" }}
+                            </strong>
+
+                            <span class="text-muted small ms-2">
+                                {{ categoria.porcentaje|floatformat:2 }}%
+                            </span>
+                        </span>
+
+                    </div>
+
+                    <div class="progress"
+                         style="height: 12px;"
+                         role="progressbar"
+                         aria-label="{{ categoria.categoria__nombre }}"
+                         aria-valuenow="{{ categoria.porcentaje|floatformat:'2u' }}"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+
+                        <div class="progress-bar bg-primary"
+                             style="width: {{ categoria.porcentaje|floatformat:'2u' }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% empty %}
+
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-bar-chart fs-1"></i>
+                    <p class="mt-3">Sin datos para graficar.</p>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-4">
+
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-header bg-white">
+
+                <h2 class="h5 fw-bold mb-0">
+                    Estado de obligaciones
+                </h2>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="text-muted small">
+                    Total devengado
+                </div>
+
+                <div class="fs-3 fw-bold mb-3">
+                    ${{ resumen.total_devengado|floatformat:"0g" }}
+                </div>
+
+                <hr>
+
+                <div class="text-muted small">
+                    Devengados actualmente pagados
+                </div>
+
+                <div class="fs-4 fw-bold text-success mb-3">
+                    ${{ resumen.total_pagado_devengado|floatformat:"0g" }}
+                </div>
+
+                <div class="text-muted small">
+                    Devengados actualmente pendientes
+                </div>
+
+                <div class="fs-4 fw-bold text-warning mb-3">
+                    ${{ resumen.total_pendiente|floatformat:"0g" }}
+                </div>
+
+                <hr>
+
+                <p class="small text-muted mb-0">
+                    El estado actual de las obligaciones puede diferir
+                    de los pagos efectuados dentro del per&iacute;odo.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white">
+
+        <h2 class="h5 fw-bold mb-0">
+            Detalle por categor&iacute;a
+        </h2>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+
+                <tr>
+                    <th>Categor&iacute;a</th>
+                    <th class="text-end">Registros</th>
+                    <th class="text-end">Total CLP</th>
+                    <th class="text-end">Participaci&oacute;n</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for categoria in resumen.categorias %}
+
+                <tr>
+
+                    <td>{{ categoria.categoria__nombre }}</td>
+
+                    <td class="text-end">
+                        {{ categoria.cantidad }}
+                    </td>
+
+                    <td class="text-end fw-semibold">
+                        ${{ categoria.total|floatformat:"0g" }}
+                    </td>
+
+                    <td class="text-end">
+                        {{ categoria.porcentaje|floatformat:2 }}%
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">
+                        No existen registros para mostrar.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+            <tfoot class="table-light">
+
+                <tr class="fw-bold">
+
+                    <td>Total</td>
+
+                    <td class="text-end">
+                        {{ resumen.cantidad_gastos }}
+                    </td>
+
+                    <td class="text-end">
+                        ${{ resumen.total_devengado|floatformat:"0g" }}
+                    </td>
+
+                    <td class="text-end">
+
+                        {% if resumen.hay_registros %}
+                            100%
+                        {% else %}
+                            --
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            </tfoot>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="alert alert-light border">
+
+    <i class="bi bi-info-circle text-primary"></i>
+
+    Este resumen considera exclusivamente gastos operacionales.
+    No incluye todav&iacute;a ingresos por ventas, costos de producci&oacute;n,
+    remuneraciones ni c&aacute;lculo de rentabilidad.
+
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+    .indicador-finanzas {
+        border-left: 4px solid #0d6efd !important;
+    }
+
+    .indicador-finanzas .fw-bold {
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+    }
+
+</style>
+
+{% endblock %}

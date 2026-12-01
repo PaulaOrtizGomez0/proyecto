@@ -1,5 +1,4 @@
-# ventas/views.py
-
+import os
 from urllib.parse import urlencode
 from decimal import Decimal
 import uuid
@@ -31,8 +30,7 @@ from notificaciones.services import crear_notificacion_para_roles
 # CONFIGURACIÓN WHATSAPP
 # =====================================================
 
-WHATSAPP_NUMBER = "56990387720"
-
+WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "56965109931")
 
 def formatear_pesos(valor):
     valor = Decimal(str(valor or 0))
@@ -59,13 +57,21 @@ def construir_mensaje_whatsapp(datos, lineas, total):
         "*PRODUCTOS SOLICITADOS*",
     ]
 
+    
+    total_unidades = 0
     for linea in lineas:
-        lineas_mensaje.append(
-            f"- {linea.producto.nombre} "
-            f"({linea.producto.presentacion_litros} L) "
-            f"x {linea.cantidad}: "
-            f"{formatear_pesos(linea.subtotal)}"
-        )
+        total_unidades += linea.cantidad
+        precio_unitario = linea.subtotal / linea.cantidad
+
+        lineas_mensaje.extend([
+            "",
+            f"*{linea.producto.nombre} ",
+            f"({linea.producto.presentacion_litros} L)*",
+            f"Cantidad: {linea.cantidad} unidades",
+            f"Precio unitario: {formatear_pesos(precio_unitario)}",
+            f"Subtotal: {formatear_pesos(linea.subtotal)}",
+        ])
+
 
     forma_pago = dict(
         Pedido.FORMA_PAGO_CHOICES
@@ -76,6 +82,15 @@ def construir_mensaje_whatsapp(datos, lineas, total):
         f"*TOTAL: {formatear_pesos(total)}*",
         f"Forma de pago: {forma_pago}",
     ])
+
+    if total_unidades > 10:
+        lineas_mensaje.extend([
+            "",
+            "*PROMOCIONES POR VOLUMEN*",
+            f"Cantidad total: {total_unidades} bidones",
+            "Quisiera consultar por precios especiales.",
+            "Descuento sujeto a confirmacion de la empresa.",
+        ])
 
     if datos.get("comentarios"):
         lineas_mensaje.extend([
@@ -223,30 +238,24 @@ class CarritoView(TemplateView):
         return ctx
 
 
+def cantidad_solicitada(request):
+    try:
+        cantidad = int(request.POST.get("cantidad", ""))
+    except (TypeError, ValueError):
+        cantidad = 0
+    if cantidad < 1:
+        messages.error(request, "Ingresa una cantidad entera mayor a cero.")
+        return None
+    return cantidad
+
+
 class CarritoAgregarView(View):
 
     def post(self, request, producto_id):
-
+        cantidad = cantidad_solicitada(request)
+        if cantidad is None:
+            return redirect("productos:catalogo_publico")
         cart = CartService(request)
-
-        try:
-            cantidad = int(
-                request.POST.get("cantidad", "1")
-            )
-        except ValueError:
-            cantidad = 1
-
-        if cantidad <= 0:
-
-            messages.error(
-                request,
-                "La cantidad debe ser mayor a cero."
-            )
-
-            return redirect(
-                "productos:catalogo_publico"
-            )
-
         cart.add(producto_id, cantidad)
 
         messages.success(
@@ -268,16 +277,9 @@ def carrito_actualizar(request, producto_id):
     if request.method != "POST":
         return redirect("ventas:carrito")
 
-    try:
-        cantidad = int(
-            request.POST.get("cantidad", "1")
-        )
-    except ValueError:
-        cantidad = 1
-
-    cart = CartService(request)
-
-    cart.set(producto_id, max(1, cantidad))
+    cantidad = cantidad_solicitada(request)
+    if cantidad is not None:
+        CartService(request).set(producto_id, cantidad)
 
     return redirect("ventas:carrito")
 

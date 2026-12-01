@@ -8,5 +8,5 @@ def notificaciones_no_leidas(request):
     """
     if not request.user.is_authenticated:
         return {}
-    count = Notificacion.objects.filter(usuario=request.user, leida=False).count()
+    count = Notificacion.objects.filter(usuario=request.user, leida=False, activo=True).count()
     return {"notificaciones_no_leidas": count}

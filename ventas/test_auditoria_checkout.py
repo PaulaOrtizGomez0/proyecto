@@ -30,6 +30,15 @@ class AuditoriaCheckoutTests(TestCase):
         session.save()
         self.client.get(self.url)
 
+    def test_cantidades_invalidas_conservan_carrito(self):
+        self.preparar(5)
+        for accion in ("carrito_agregar", "carrito_actualizar"):
+            url = reverse("ventas:" + accion, args=[self.producto.pk])
+            for valor in ("", "texto", "0", "-2", "1.5"):
+                with self.subTest(accion=accion, valor=valor):
+                    self.client.post(url, {"cantidad": valor})
+                    self.assertEqual(self.client.session["cart"][str(self.producto.pk)]["cantidad"], 5)
+
     def eventos(self):
         return LogEvento.objects.filter(modulo="VENTAS", descripcion__startswith="Nuevo pedido web ")
 

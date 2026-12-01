@@ -101,7 +101,7 @@ class UsuarioListView(RolRequiredMixin, ListView):
     model = Usuario
     template_name = "cuentas/usuarios_list.html"
     context_object_name = "usuarios"
-    rol_requerido = Usuario.Rol.ADMIN
+    roles_permitidos = ["ADMIN"]
 
 
 class UsuarioCreateView(RolRequiredMixin, CreateView):
@@ -110,7 +110,7 @@ class UsuarioCreateView(RolRequiredMixin, CreateView):
     form_class = UsuarioCreationForm
     template_name = "cuentas/usuario_form.html"
     success_url = reverse_lazy("usuarios_list")
-    rol_requerido = Usuario.Rol.ADMIN
+    rol_requerido = "ADMIN"
 
     def form_valid(self, form):
 
@@ -128,7 +128,7 @@ class UsuarioUpdateView(RolRequiredMixin, UpdateView):
     form_class = UsuarioChangeForm
     template_name = "cuentas/usuario_form.html"
     success_url = reverse_lazy("usuarios_list")
-    rol_requerido = Usuario.Rol.ADMIN
+    rol_requerido = "ADMIN"
 
     def form_valid(self, form):
 
@@ -145,7 +145,7 @@ class UsuarioDeleteView(RolRequiredMixin, DeleteView):
     model = Usuario
     template_name = "cuentas/usuario_confirm_delete.html"
     success_url = reverse_lazy("usuarios_list")
-    rol_requerido = Usuario.Rol.ADMIN
+    rol_requerido = "ADMIN"
 
     def delete(self, request, *args, **kwargs):
 

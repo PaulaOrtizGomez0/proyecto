@@ -1,0 +1,97 @@
+/* Escala tipografica global */
+
+:root {
+    --psm-body: 1rem;
+    --psm-note: .875rem;
+    --psm-title: 1.875rem;
+    --psm-section: 1.375rem;
+    --psm-kpi: clamp(2rem, 2vw, 2.375rem);
+    --psm-reading: clamp(2.25rem, 3vw, 2.75rem);
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: var(--psm-body);
+    line-height: 1.5;
+}
+
+h1, h1.h2, h1.h3, h1.h4, h1.h5 {
+    font-size: var(--psm-title);
+}
+
+h2, h2.h4, h2.h5 {
+    font-size: var(--psm-section);
+}
+
+h3, h4, h5, h6, .card-title {
+    font-size: 1.125rem;
+    line-height: 1.35;
+}
+
+small, .small, .form-text, .help, .helptext {
+    font-size: var(--psm-note);
+}
+
+.navbar, .form-control, .form-select,
+.dropdown-menu, .alert, label {
+    font-size: var(--psm-body);
+}
+
+.btn, .btn-sm, button, input, select, textarea,
+.input-group-sm > .btn,
+.input-group-sm > .form-control {
+    font-size: 1rem;
+}
+
+.btn, .nav-link {
+    min-height: 2.375rem;
+}
+
+.table, #content table td, #content table th {
+    font-size: .975rem;
+}
+
+.table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.card-body, .modal-body {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.psm-kpi, .psm-reading {
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.psm-kpi { font-size: var(--psm-kpi); }
+.psm-reading { font-size: var(--psm-reading); }
+
+.psm-kpi.text-info { color: #087485 !important; }
+.psm-kpi.text-warning { color: #845800 !important; }
+
+.psm-login label,
+.psm-login input:not([type=hidden]) {
+    display: block;
+    width: 100%;
+}
+
+.psm-login input:not([type=hidden]) {
+    padding: .55rem .75rem;
+    border: 1px solid #8497ad;
+    border-radius: .5rem;
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 3px solid #0878e8;
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .btn { white-space: normal; }
+    .card-body .d-flex,
+    main .btn-group { flex-wrap: wrap; }
+}

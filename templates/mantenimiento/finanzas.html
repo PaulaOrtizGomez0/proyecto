@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+
+{% block title %}Integración financiera | San Miguel{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-wallet2 text-primary"></i>
+            Integración financiera
+        </h1>
+
+        <p class="text-muted mb-0">
+            Mantención #{{ mantencion.pk }}
+        </p>
+    </div>
+
+    <a href="{% url 'mantenimiento:dashboard' %}?origen={{ mantencion.origen }}"
+       class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+
+</div>
+
+{% if mantencion.origen == "SIMULADO" %}
+<div class="alert alert-warning">
+    <i class="bi bi-info-circle"></i>
+    Registro simulado. Esta operación no afectará las finanzas reales.
+</div>
+{% endif %}
+
+<div class="row g-4">
+
+    <div class="col-lg-5">
+
+        <div class="card border-0 shadow-sm mb-3">
+
+            <div class="card-header bg-white">
+                <h2 class="h5 fw-bold mb-0">
+                    Información de la mantención
+                </h2>
+            </div>
+
+            <div class="card-body">
+
+                <div class="text-muted small">Fecha</div>
+                <div class="fw-semibold mb-3">
+                    {{ mantencion.fecha|date:"d/m/Y" }}
+                </div>
+
+                <div class="text-muted small">Tipo</div>
+                <div class="fw-semibold mb-3">
+                    {{ mantencion.get_tipo_display }}
+                </div>
+
+                <div class="text-muted small">Costo total</div>
+
+                <div class="fs-2 fw-bold text-primary mb-3">
+
+                    {% if mantencion.costo_total is not None %}
+                        ${{ mantencion.costo_total|floatformat:"0g" }}
+                    {% else %}
+                        Sin registrar
+                    {% endif %}
+
+                </div>
+
+                <hr>
+
+                <h3 class="h6 fw-bold">Componentes intervenidos</h3>
+
+                <ul class="list-group list-group-flush">
+
+                    {% for detalle in mantencion.detalles.all %}
+
+                    <li class="list-group-item px-0">
+                        <i class="bi bi-check2 text-primary"></i>
+                        {{ detalle.componente.codigo }}
+                        - {{ detalle.componente.nombre }}
+                    </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+        </div>
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body">
+
+                <h3 class="h6 fw-bold">
+                    Estado de integración
+                </h3>
+
+                {% if mantencion.gasto_financiero_id %}
+
+                    <span class="badge text-bg-success mb-3">
+                        Gasto vinculado
+                    </span>
+
+                    <p class="mb-1">
+                        Gasto #{{ mantencion.gasto_financiero.pk }}
+                    </p>
+
+                    <p class="fw-semibold">
+                        {{ mantencion.gasto_financiero.concepto }}
+                    </p>
+
+                    <div class="text-muted small">
+                        Estado financiero
+                    </div>
+
+                    <div class="fw-bold mb-2">
+                        {{ mantencion.gasto_financiero.get_estado_display }}
+                    </div>
+
+                    {% if mantencion.gasto_financiero.fecha_pago %}
+
+                    <div class="text-muted small">
+                        Fecha de pago
+                    </div>
+
+                    <div class="fw-semibold">
+                        {{ mantencion.gasto_financiero.fecha_pago|date:"d/m/Y" }}
+                    </div>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <span class="badge text-bg-secondary">
+                        Sin gasto asociado
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-7">
+
+        {% if form.errors %}
+
+        <div class="alert alert-danger">
+            {{ form.errors }}
+        </div>
+
+        {% endif %}
+
+        {% if puede_integrar %}
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-header bg-white">
+
+                <h2 class="h5 fw-bold mb-0">
+                    Seleccionar operación financiera
+                </h2>
+
+            </div>
+
+            <div class="card-body">
+
+                <form method="post" id="formFinanzas">
+
+                    {% csrf_token %}
+
+                    {% for opcion in form.operacion %}
+
+                    <label class="d-flex gap-3 border rounded p-3 mb-2">
+
+                        {{ opcion.tag }}
+
+                        <span>
+                            {{ opcion.choice_label }}
+                        </span>
+
+                    </label>
+
+                    {% endfor %}
+
+                    <div id="seccionVincular" class="mt-4">
+
+                        <label class="form-label fw-semibold"
+                               for="{{ form.gasto.id_for_label }}">
+                            Gasto financiero existente
+                        </label>
+
+                        {{ form.gasto }}
+
+                        <div class="form-text">
+                            Solo se muestran gastos compatibles
+                            con el monto, mes y origen de la mantención.
+                        </div>
+
+                        <div class="alert alert-info mt-3">
+
+                            <i class="bi bi-link-45deg"></i>
+
+                            Vincular un gasto existente no incrementará
+                            los gastos operacionales.
+
+                        </div>
+
+                    </div>
+
+                    <div id="seccionCrear" class="mt-4">
+
+                        <label class="form-label fw-semibold"
+                               for="{{ form.motivo.id_for_label }}">
+                            Justificación del nuevo gasto
+                        </label>
+
+                        {{ form.motivo }}
+
+                        <div class="form-check mt-3">
+
+                            {{ form.confirmar }}
+
+                            <label class="form-check-label"
+                                   for="{{ form.confirmar.id_for_label }}">
+
+                                Confirmo que este gasto no ha sido
+                                registrado anteriormente, ni contabilizado
+                                mediante compras u otros gastos.
+
+                            </label>
+
+                        </div>
+
+                        <div class="alert alert-warning mt-3">
+
+                            <i class="bi bi-exclamation-triangle"></i>
+
+                            Se generará un nuevo gasto operacional
+                            en estado pendiente de pago.
+
+                        </div>
+
+                    </div>
+
+                    <div class="border rounded p-3 bg-light my-4">
+
+                        <div class="text-muted small">
+                            Incremento de gastos operacionales
+                        </div>
+
+                        <div class="fs-3 fw-bold text-primary"
+                             id="incrementoGasto">
+                            $0
+                        </div>
+
+                        <div id="montoNuevo" class="d-none">
+                            ${{ mantencion.costo_total|floatformat:"0g" }}
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+
+                        <i class="bi bi-check-circle"></i>
+                        Confirmar operación financiera
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-info">
+
+            <strong>Integración financiera no disponible.</strong>
+
+            {% if not mantencion.activo %}
+
+                La mantención se encuentra anulada.
+
+            {% elif mantencion.gasto_financiero_id %}
+
+                La mantención ya tiene un gasto financiero asociado.
+
+            {% elif mantencion.tipo == "ANTECEDENTE" %}
+
+                Los antecedentes históricos no generan gastos.
+
+            {% else %}
+
+                La mantención no tiene un costo válido registrado.
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+{% if mantencion.activo and mantencion.gasto_financiero_id %}
+    {% if user.is_superuser or user.rol == "ADMIN" %}
+
+        <div class="card border-warning shadow-sm mt-3">
+
+            <div class="card-body">
+
+                <h3 class="h6 fw-bold">
+
+                    <i class="bi bi-exclamation-triangle text-warning"></i>
+                    Corregir asociaci&oacute;n financiera
+
+                </h3>
+
+                <p class="small text-muted">
+
+                    Si el gasto fue asociado a una mantenci&oacute;n
+                    equivocada, puedes desvincularlo sin eliminar
+                    el registro financiero ni modificar su estado de pago.
+
+                </p>
+
+                <a href="{% url 'mantenimiento:desvincular' mantencion.pk %}"
+                   class="btn btn-outline-warning">
+
+                    <i class="bi bi-link-45deg"></i>
+                    Desvincular gasto
+
+                </a>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const formulario = document.getElementById("formFinanzas");
+
+    if (!formulario) {
+        return;
+    }
+
+    const vincular = document.getElementById("seccionVincular");
+    const crear = document.getElementById("seccionCrear");
+
+    const gasto = document.getElementById("id_gasto");
+    const motivo = document.getElementById("id_motivo");
+    const confirmar = document.getElementById("id_confirmar");
+
+    function actualizarOperacion() {
+
+        const seleccion = formulario.querySelector(
+            'input[name="operacion"]:checked'
+        );
+
+        const esNuevo = seleccion && seleccion.value === "CREAR";
+
+        vincular.classList.toggle("d-none", esNuevo);
+        crear.classList.toggle("d-none", !esNuevo);
+
+        gasto.disabled = esNuevo;
+        motivo.disabled = !esNuevo;
+        confirmar.disabled = !esNuevo;
+
+        gasto.required = !esNuevo;
+        motivo.required = esNuevo;
+        confirmar.required = esNuevo;
+
+        document.getElementById("incrementoGasto").textContent =
+            esNuevo
+                ? document.getElementById("montoNuevo").textContent.trim()
+                : "$0";
+
+    }
+
+    formulario.addEventListener("change", actualizarOperacion);
+
+    actualizarOperacion();
+
+});
+</script>
+
+{% endblock %}

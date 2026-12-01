@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de mantenimiento | San Miguel{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-clock-history text-primary"></i>
+            Historial de mantenciones
+        </h1>
+
+        <p class="text-muted mb-0">
+            {{ componente.codigo }} - {{ componente.nombre }}
+        </p>
+    </div>
+
+    <a href="{% url 'mantenimiento:dashboard' %}?origen={{ origen }}"
+       class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+        Volver
+    </a>
+
+</div>
+
+{% if origen == "SIMULADO" %}
+<div class="alert alert-warning">
+    Estás consultando un historial simulado.
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Etapa de purificación</div>
+                <div class="fw-bold fs-5">
+                    {{ componente.etapa.orden }}.
+                    {{ componente.etapa.nombre }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Frecuencia preventiva</div>
+                <div class="fw-bold fs-5">
+                    Cada {{ componente.frecuencia_meses }} meses
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Intervenciones registradas</div>
+                <div class="fw-bold fs-5 text-primary">
+                    {{ paginator.count }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="btn-group mb-4">
+
+    <a href="?origen=REAL"
+       class="btn {% if origen == 'REAL' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        Historial real
+    </a>
+
+    <a href="?origen=SIMULADO"
+       class="btn {% if origen == 'SIMULADO' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        Historial simulado
+    </a>
+
+</div>
+
+{% for detalle in historial %}
+
+<div class="card border-0 shadow-sm mb-3">
+
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+        <div>
+            <i class="bi bi-calendar-event text-primary"></i>
+
+            <strong>
+                {{ detalle.mantenimiento.fecha|date:"d/m/Y" }}
+            </strong>
+
+            <span class="text-muted ms-2">
+                Registro #{{ detalle.mantenimiento.pk }}
+            </span>
+        </div>
+
+        {% if detalle.activo and detalle.mantenimiento.activo %}
+            <span class="badge text-bg-success">Válida</span>
+        {% else %}
+            <span class="badge text-bg-danger">Anulada</span>
+        {% endif %}
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <div class="text-muted small">Tipo de mantención</div>
+                <div class="fw-semibold">
+                    {{ detalle.mantenimiento.get_tipo_display }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-muted small">Trabajo realizado</div>
+                <div class="fw-semibold">
+                    {{ detalle.get_accion_display }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-muted small">Responsable</div>
+                <div class="fw-semibold">
+                    {{ detalle.mantenimiento.responsable.username|default:"Sin identificar" }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-muted small">Registrado por</div>
+                <div class="fw-semibold">
+                    {{ detalle.mantenimiento.registrado_por.username }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-muted small">
+                    Costo total de la intervención
+                </div>
+
+                <div class="fw-bold">
+
+                    {% if detalle.mantenimiento.costo_total is not None %}
+
+                        ${{ detalle.mantenimiento.costo_total|floatformat:"0g" }}
+
+                    {% else %}
+
+                        Sin registrar
+
+                    {% endif %}
+
+                </div>
+
+                <small class="text-muted">
+                    No corresponde necesariamente al costo individual del filtro.
+                </small>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-muted small">
+                    Reinicio del ciclo preventivo
+                </div>
+
+                {% if detalle.activo and detalle.mantenimiento.activo %}
+
+                    {% if detalle.reinicia_ciclo %}
+                        <span class="badge text-bg-success">
+                            Sí
+                        </span>
+                    {% else %}
+                        <span class="badge text-bg-secondary">
+                            No
+                        </span>
+                    {% endif %}
+
+                {% else %}
+
+                    <span class="badge text-bg-secondary">
+                        Sin efecto por anulación
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <div class="col-12">
+
+                <hr>
+
+                <div class="fw-semibold mb-1">
+                    Repuestos utilizados
+                </div>
+
+                <p class="text-muted">
+                    {{ detalle.repuestos_utilizados|default:"Sin información"|linebreaksbr }}
+                </p>
+
+                <div class="fw-semibold mb-1">
+                    Observaciones
+                </div>
+
+                <p class="text-muted mb-0">
+                    {{ detalle.descripcion|default:"Sin observaciones"|linebreaksbr }}
+                </p>
+
+            </div>
+
+
+            {% if user.is_superuser or user.rol == "ADMIN" %}
+                {% if detalle.mantenimiento.activo and not detalle.mantenimiento.gasto_financiero_id %}
+
+                <div class="col-12">
+                    <hr>
+                    <a href="{% url 'mantenimiento:anular' detalle.mantenimiento.pk %}"
+                       class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-x-circle"></i>
+                        Anular mantencion
+                    </a>
+                    <div class="form-text">
+                        Se anulara la intervencion completa,
+                        incluyendo todos sus componentes.
+                    </div>
+                </div>
+
+                {% endif %}
+            {% endif %}
+
+
+<div class="col-12">
+    <hr>
+    <h3 class="h6 fw-bold">
+        <i class="bi bi-wallet2"></i>
+        Estado financiero
+    </h3>
+
+    {% with mantencion=detalle.mantenimiento %}
+
+{% if mantencion.gasto_financiero_id %}
+
+    <span class="badge text-bg-success">
+        Gasto vinculado
+    </span>
+
+    <div class="small mt-1">
+        {{ mantencion.gasto_financiero.get_estado_display }}
+    </div>
+
+    <div class="small text-muted">
+        Gasto #{{ mantencion.gasto_financiero_id }}
+    </div>
+
+{% elif not mantencion.activo %}
+
+    <span class="badge text-bg-secondary">
+        Anulada
+    </span>
+
+{% elif mantencion.tipo == "ANTECEDENTE" %}
+
+    <span class="badge text-bg-secondary">
+        Antecedente
+    </span>
+
+{% elif mantencion.costo_total > 0 %}
+
+    <span class="badge text-bg-secondary">
+        Sin gasto asociado
+    </span>
+
+{% else %}
+
+    <span class="text-muted small">
+        Sin costo registrado o costo cero
+    </span>
+
+{% endif %}
+
+{% if user.is_superuser or user.rol == "ADMIN" %}
+
+    {% if mantencion.gasto_financiero_id %}
+
+        <a href="{% url 'mantenimiento:finanzas' mantencion.pk %}"
+           class="btn btn-outline-primary btn-sm mt-2">
+            <i class="bi bi-wallet2"></i>
+            Ver gasto
+        </a>
+
+    {% elif mantencion.activo and mantencion.costo_total > 0 and mantencion.tipo != "ANTECEDENTE" %}
+
+        <a href="{% url 'mantenimiento:finanzas' mantencion.pk %}"
+           class="btn btn-outline-primary btn-sm mt-2">
+            <i class="bi bi-wallet2"></i>
+            Gestionar gasto
+        </a>
+
+    {% endif %}
+
+{% endif %}
+
+    {% endwith %}
+</div>
+            {% if not detalle.mantenimiento.activo %}
+
+            <div class="col-12">
+                <div class="alert alert-danger mb-0">
+                    <strong>Motivo de anulación:</strong>
+                    {{ detalle.mantenimiento.motivo_anulacion|default:"Sin información" }}
+                </div>
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% empty %}
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-body text-center py-5">
+
+        <i class="bi bi-journal-x display-4 text-secondary"></i>
+
+        <h2 class="h5 mt-3">
+            Sin mantenciones registradas
+        </h2>
+
+        <p class="text-muted">
+            Este componente todavía no tiene intervenciones en su historial.
+        </p>
+
+        {% if user.is_superuser or user.rol == "ADMIN" %}
+
+        <a href="{% url 'mantenimiento:registrar' %}"
+           class="btn btn-primary">
+
+            <i class="bi bi-plus-circle"></i>
+            Registrar mantención
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+{% if is_paginated %}
+
+<nav aria-label="Paginación del historial" class="mt-4">
+
+    <ul class="pagination justify-content-center">
+
+        {% if page_obj.has_previous %}
+
+        <li class="page-item">
+            <a class="page-link"
+               href="?origen={{ origen }}&page={{ page_obj.previous_page_number }}">
+                Anterior
+            </a>
+        </li>
+
+        {% endif %}
+
+        <li class="page-item active">
+            <span class="page-link">
+                {{ page_obj.number }} de {{ paginator.num_pages }}
+            </span>
+        </li>
+
+        {% if page_obj.has_next %}
+
+        <li class="page-item">
+            <a class="page-link"
+               href="?origen={{ origen }}&page={{ page_obj.next_page_number }}">
+                Siguiente
+            </a>
+        </li>
+
+        {% endif %}
+
+    </ul>
+
+</nav>
+
+{% endif %}
+
+{% endblock %}

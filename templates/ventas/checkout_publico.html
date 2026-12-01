@@ -192,18 +192,18 @@
                         <div>
                             <strong>{{ item.producto.nombre }}</strong><br>
                             <span class="small text-muted">
-                                {{ item.cantidad }} × $ {{ item.precio_unitario }}
-                                · {{ item.producto.presentacion_litros }} L
+                                {{ item.cantidad }} × $ {{ item.precio_unitario|floatformat:"0g" }}
+                                · {{ item.producto.presentacion_litros|floatformat:"0" }} L
                             </span>
                         </div>
-                        <span class="fw-semibold">$ {{ item.subtotal }}</span>
+                        <span class="fw-semibold">$ {{ item.subtotal|floatformat:"0g" }}</span>
                     </li>
                     {% endfor %}
                 </ul>
 
                 <div class="d-flex justify-content-between fw-bold mb-1">
                     <span>Total a pagar:</span>
-                    <span>$ {{ total }}</span>
+                    <span>$ {{ total|floatformat:"0g" }}</span>
                 </div>
                 <p class="small text-muted mb-0 mt-1">
                     El pago se realiza en <strong>efectivo</strong> o

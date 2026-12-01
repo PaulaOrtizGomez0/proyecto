@@ -1,85 +1,51 @@
 {% extends "base.html" %}
-{% block title %}Catálogo de productos{% endblock %}
-
+{% load static moneda_cl %}
+{% block title %}Catálogo de productos | San Miguel{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/catalogo_aqua.css' %}">{% endblock %}
 {% block content %}
-
-<style>
-.catalogo-img {
-  width: 100%;
-  height: 300px;
-  object-fit: contain;     /* 👈 CLAVE */
-  object-position: center;
-  background: #f3f4f6;     /* fondo suave para el espacio libre */
-}
-
-</style>
-
-<h1 class="h3 mb-4 text-center">Catálogo de productos</h1>
-
-{% if productos %}
-<div class="row g-4">
-  {% for producto in productos %}
-  <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-    <div class="card h-100 shadow-sm border-0">
-
-      {% if producto.image %}
-        <img src="{{ producto.image.url }}"
-             class="card-img-top catalogo-img"
-             alt="{{ producto.nombre }}">
-      {% else %}
-        <img src="https://via.placeholder.com/400x250?text=Sin+imagen"
-             class="card-img-top catalogo-img"
-             alt="Sin imagen">
-      {% endif %}
-
-      <div class="card-body d-flex flex-column">
-        {% if producto.categoria %}
-          <span class="badge bg-light text-secondary mb-2">
-            {{ producto.categoria.nombre }}
-          </span>
-        {% endif %}
-
-        <h6 class="card-title mb-1">{{ producto.nombre }}</h6>
-
-        <p class="small text-muted flex-grow-1">
-          {{ producto.descripcion|default:"Sin descripción" }}
-        </p>
-
-        <p class="fw-bold mb-2">
-          $ {{ producto.precio_lista }} CLP
-          <br>
-          <span class="small text-muted">
-            {{ producto.presentacion_litros }} L
-          </span>
-        </p>
-
-        <div class="d-flex flex-column gap-2">
-          <a href="{% url 'productos:detalle_publico' producto.pk %}"
-             class="btn btn-outline-primary btn-sm">
-            Ver detalle
-          </a>
-
-          <form method="post" action="{% url 'ventas:carrito_agregar' producto.pk %}">
-            {% csrf_token %}
-            <div class="input-group input-group-sm">
-              <input type="number" name="cantidad" value="1" min="1"
-                     class="form-control" aria-label="Cantidad">
-              <button class="btn btn-primary" type="submit">
-                Agregar al carrito
-              </button>
-            </div>
-          </form>
-        </div>
-
-      </div>
-    </div>
+<section class="smcat smcat-four" aria-labelledby="smcat-title">
+  <header class="smcat-header">
+    <div class="smcat-brand"><i class="bi bi-droplet-fill" aria-hidden="true"></i> Agua Pura San Miguel</div>
+    <h1 id="smcat-title">Catálogo de productos</h1>
+    <p>Agua purificada para hogares y empresas en Antofagasta.</p>
+  </header>
+  <div class="smcat-toolbar">
+    <div><i class="bi bi-tag" aria-hidden="true"></i> <strong>¿Más de 10 bidones?</strong> Consulta precios por volumen con la empresa.</div>
+    <a href="{% url 'ventas:carrito' %}" class="smcat-cart"><i class="bi bi-cart3" aria-hidden="true"></i> Mi pedido{% if cart_item_count %} ({{ cart_item_count }}){% endif %}</a>
   </div>
-  {% endfor %}
-</div>
-{% else %}
-<p class="text-muted text-center">
-  No hay productos disponibles por el momento.
-</p>
-{% endif %}
-
+  {% if productos %}
+  <div class="smcat-grid">
+    {% for producto in productos|orden_aqua %}
+    <article class="smcat-product">
+      <a class="smcat-photo" href="{% url 'productos:detalle_publico' producto.pk %}" aria-label="Ver detalle de {{ producto.nombre }}">
+        {% if producto.image %}<img src="{{ producto.image.url }}" alt="{{ producto.nombre }}" width="1100" height="1100" decoding="async">{% else %}<span>Imagen no disponible</span>{% endif %}
+      </a>
+      <div class="smcat-info">
+        {% if producto|envase_nuevo %}
+        <span class="smcat-eyebrow smcat-new"><i class="bi bi-box-seam" aria-hidden="true"></i> INCLUYE ENVASE NUEVO</span>
+        {% else %}
+        <span class="smcat-eyebrow"><i class="bi bi-droplet" aria-hidden="true"></i> RECARGA DE AGUA</span>
+        {% endif %}
+        <h2>{{ producto.nombre }}</h2>
+        <div class="smcat-prices smcat-price-single">
+          <strong>{{ producto.precio_lista|clp }}</strong>
+          {% if producto|envase_nuevo %}<small>Precio final · IVA incluido</small>{% else %}<small>Precio final · entrega tu envase</small>{% endif %}
+        </div>
+        <p class="smcat-description">{{ producto.descripcion }}</p>
+        <form class="smcat-form" method="post" action="{% url 'ventas:carrito_agregar' producto.pk %}">
+          {% csrf_token %}
+          <label for="smcat-qty-{{ producto.pk }}">Cantidad</label>
+          <div class="smcat-actions">
+            <div class="smcat-quantity"><button type="button" data-smcat-step="-1" aria-label="Reducir cantidad">−</button><input id="smcat-qty-{{ producto.pk }}" name="cantidad" type="number" value="1" min="1" step="1" inputmode="numeric" required><button type="button" data-smcat-step="1" aria-label="Aumentar cantidad">+</button></div>
+            <button class="smcat-add" type="submit"><i class="bi bi-cart-plus" aria-hidden="true"></i> Agregar al carrito</button>
+          </div>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="smcat-note"><i class="bi bi-info-circle" aria-hidden="true"></i> No necesitas registrarte. La disponibilidad se valida al preparar la solicitud y la entrega se coordina por WhatsApp. Agregar productos al carrito no reserva existencias.</p>
+  {% else %}<p class="smcat-note">No hay productos disponibles por el momento.</p>{% endif %}
+</section>
+<script src="{% static 'js/catalogo_aqua.js' %}" defer></script>
 {% endblock %}

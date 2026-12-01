@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import sys
+from zipfile import ZipFile, ZIP_DEFLATED
 from pathlib import Path
 from uuid import uuid4
 from datetime import datetime
@@ -14,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "App_psm.settings")
 
 
-def run(action):
+def run(action, *, carpeta_respaldos=None):
     import django
     django.setup()
     from django.db import connection
@@ -42,7 +43,7 @@ def run(action):
         return path
 
     dump, restore = tool("pg_dump"), tool("pg_restore")
-    folder = ROOT / "respaldos"
+    folder = carpeta_respaldos or ROOT / "respaldos"
     folder.mkdir(exist_ok=True)
     name = datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid4().hex[:8]
     folder = folder / name
@@ -56,6 +57,20 @@ def run(action):
                        stdout=output, stderr=subprocess.DEVNULL, env=env, check=True)
     subprocess.run([restore, "--file", os.devnull, str(partial)], check=True,
                    stderr=subprocess.DEVNULL)
+    from django.conf import settings
+    media = Path(settings.MEDIA_ROOT)
+    media_partial = folder / "media.zip.partial"
+    with ZipFile(media_partial, "x", compression=ZIP_DEFLATED) as archive:
+        if media.is_dir():
+            for path in media.rglob("*"):
+                if path.is_symlink() or path.is_junction() or not path.resolve().is_relative_to(media.resolve()):
+                    raise ValueError("Revise los enlaces en MEDIA_ROOT antes de respaldar.")
+                if path.is_file():
+                    archive.write(path, path.relative_to(media))
+    with ZipFile(media_partial) as archive:
+        if archive.testzip() is not None:
+            raise ValueError("Fallo de integridad en los archivos multimedia.")
+    media_partial.rename(folder / "media.zip")
     partial.rename(final)
     print("Respaldo legible", final.name)
     return 0

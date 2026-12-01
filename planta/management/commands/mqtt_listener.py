@@ -568,6 +568,9 @@ class Command(BaseCommand):
             nonlocal ir_anterior
             nonlocal ultimo_evento_ir
 
+            if msg.retain:
+                self.stdout.write("Mensaje retenido omitido al suscribirse.")
+                return
             close_old_connections()
 
             try:
@@ -1050,6 +1053,9 @@ class Command(BaseCommand):
         password = os.getenv("MQTT_PASSWORD")
         if bool(username) != bool(password):
             raise ValueError("Configure ambas credenciales MQTT.")
+        ca_file = os.getenv("MQTT_CA_FILE")
+        if ca_file:
+            client.tls_set(ca_certs=ca_file)
         if username:
             client.username_pw_set(username, password)
 

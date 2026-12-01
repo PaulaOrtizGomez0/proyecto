@@ -141,166 +141,34 @@
     </p>
 
 {% else %}
-    {# ================= HOME PARA CLIENTE PÚBLICO (LANDING COLORIDA) ================= #}
-
-    <!-- Hero principal -->
-    <div class="p-5 mb-4 rounded-3 shadow-sm hero-landing">
-        <div class="row g-4 align-items-center">
-
-            <div class="col-md-7">
-                <div class="hero-badge mb-3 d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-droplet-half"></i>
-                    <span>Agua purificada con monitoreo IoT en tiempo real</span>
-                </div>
-
-                <h1 class="display-5 fw-bold mb-3">
-                    Agua purificada a domicilio<br>
-                    <span class="text-primary">rápido, fácil y seguro</span>
-                </h1>
-
-                <p class="fs-5 mb-3">
-                    Pide tus bidones de agua desde el sofá. Nosotros monitoreamos la planta con sensores IoT
-                    y tú solo decides cuánta agua necesitas y cuándo recibirla.
-                </p>
-
-                <ul class="list-unstyled mb-3 small">
-                    <li class="mb-1">
-                        <i class="bi bi-check-circle-fill text-success me-1"></i>
-                        Agua purificada con control de calidad permanente.
-                    </li>
-                    <li class="mb-1">
-                        <i class="bi bi-check-circle-fill text-success me-1"></i>
-                        Reparto en sectores definidos de tu ciudad.
-                    </li>
-                    <li class="mb-1">
-                        <i class="bi bi-check-circle-fill text-success me-1"></i>
-                        Pago en efectivo o transferencia al recibir.
-                    </li>
-                </ul>
-
-                <div class="d-flex flex-wrap gap-2 mt-2">
-                    <a href="{% url 'productos:catalogo_publico' %}" class="btn btn-primary btn-lg">
-                        Ver catálogo y precios
-                    </a>
-                    <a href="{% url 'ventas:carrito' %}" class="btn btn-outline-primary btn-lg">
-                        Ver mi carrito
-                    </a>
-                </div>
-
-                <p class="small text-muted mt-3 mb-0">
-                    Horario de reparto: Lun–Sáb 09:00 a 19:00 · Pago en efectivo o transferencia
-                    al momento de la entrega.
-                </p>
-            </div>
-
-            <div class="col-md-5 text-center">
-                <div class="card shadow-sm border-0 product-highlight">
-                    <div class="card-body">
-                        <img src="https://static.vecteezy.com/system/resources/previews/003/320/907/non_2x/cute-water-drop-superhero-character-is-flying-free-vector.jpg"
-                             alt="Bidón superhéroe"
-                             class="img-fluid mb-3" style="max-height: 220px;">
-                        <p class="small text-muted mb-0">
-                            Bidones sellados, almacenados y monitoreados en planta
-                            con tecnología de sensores IoT. Tu agua, siempre lista para salir volando a la puerta de tu casa.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
+<section class="sm3-home-hero">
+  <div class="sm3-home-copy">
+    <span class="sm3-eyebrow"><i class="bi bi-droplet" aria-hidden="true"></i> AGUA PURIFICADA · ANTOFAGASTA</span>
+    <h1>Pureza que llega<br> a tu hogar.</h1>
+    <p>Agua purificada para hogares y empresas. Elige tus bidones y coordina tu entrega directamente con San Miguel.</p>
+    <div class="sm3-actions">
+      <a class="btn btn-primary" href="{% url 'productos:catalogo_publico' %}">Ver productos <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      <a class="btn btn-outline-primary" href="{% url 'ventas:carrito' %}"><i class="bi bi-cart" aria-hidden="true"></i> Mi pedido</a>
     </div>
-
-    <!-- Franja divertida -->
-    <div class="fun-strip py-3 px-3 mb-4 rounded-3 shadow-sm d-flex flex-wrap justify-content-around align-items-center gap-3">
-        <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-droplet"></i>
-            <span class="small">💧 Agua lista para tomar, sin hervir.</span>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-truck"></i>
-            <span class="small">🚚 Reparto en tu sector según disponibilidad.</span>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-emoji-smile"></i>
-            <span class="small">😄 Pides en minutos, te olvidas de cargar bidones.</span>
-        </div>
-    </div>
-
-    <!-- Sección de pasos -->
-    <div class="container my-5">
-        <h2 class="h4 text-center mb-4">Haz tu pedido en 3 pasos</h2>
-        <div class="row g-4 mb-4">
-            <div class="col-md-4">
-                <div class="card h-100 shadow-sm text-center step-card">
-                    <div class="card-body">
-                        <div class="mb-2">
-                            <span class="step-number step-1">1</span>
-                        </div>
-                        <h5 class="card-title fw-semibold">Elige tus productos</h5>
-                        <p class="card-text small text-muted">
-                            Ingresa al catálogo, selecciona el formato de bidón
-                            y la cantidad que necesitas para tu hogar o negocio.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 shadow-sm text-center step-card">
-                    <div class="card-body">
-                        <div class="mb-2">
-                            <span class="step-number step-2">2</span>
-                        </div>
-                        <h5 class="card-title fw-semibold">Confirma tus datos</h5>
-                        <p class="card-text small text-muted">
-                            Completa el formulario de entrega con tu nombre, dirección,
-                            teléfono y sector. Si quieres, puedes marcar tu dirección
-                            directamente desde el mapa.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 shadow-sm text-center step-card">
-                    <div class="card-body">
-                        <div class="mb-2">
-                            <span class="step-number step-3">3</span>
-                        </div>
-                        <h5 class="card-title fw-semibold">Recibe y paga al recibir</h5>
-                        <p class="card-text small text-muted">
-                            Nuestro equipo coordina la entrega en tu horario disponible
-                            y pagas en efectivo o transferencia al recibir los bidones.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Formatos destacados -->
-        <h3 class="h5 text-center mb-3">Formatos más pedidos</h3>
-        <div class="row g-3 justify-content-center">
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm text-center product-highlight">
-                    <div class="card-body">
-                        <h5 class="card-title mb-1">Bidón 20 L</h5>
-                        <p class="small text-muted mb-2">Ideal para familias y oficinas.</p>
-                        <a href="{% url 'productos:catalogo_publico' %}" class="btn btn-outline-primary btn-sm">
-                            Ver en catálogo
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm text-center product-highlight">
-                    <div class="card-body">
-                        <h5 class="card-title mb-1">Pack 3 × 20 L</h5>
-                        <p class="small text-muted mb-2">Ahorro para consumo frecuente.</p>
-                        <a href="{% url 'productos:catalogo_publico' %}" class="btn btn-outline-primary btn-sm">
-                            Ver en catálogo
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <p class="sm3-muted sm3-noaccount"><i class="bi bi-check-circle" aria-hidden="true"></i> Sin necesidad de crear una cuenta.</p>
+  </div>
+</section>
+<section class="sm3-home-section" aria-labelledby="sm3-formatos">
+  <div class="sm3-section-head"><span class="sm3-eyebrow">NUESTROS PRODUCTOS</span><h2 id="sm3-formatos">Elige el formato que necesitas</h2><p class="sm3-muted">Consulta los precios y la disponibilidad actual en el catálogo.</p></div>
+  <div class="sm3-two">
+    <article class="sm3-format card"><div class="sm3-kpi-icon"><i class="bi bi-droplet" aria-hidden="true"></i></div><div><h3>Bidón de 10 litros</h3><p>Agua purificada para tu consumo diario.</p><a href="{% url 'productos:catalogo_publico' %}">Ver en catálogo <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div></article>
+    <article class="sm3-format card"><div class="sm3-kpi-icon"><i class="bi bi-droplet-fill" aria-hidden="true"></i></div><div><h3>Bidón de 20 litros</h3><p>Una alternativa para hogares y empresas.</p><a href="{% url 'productos:catalogo_publico' %}">Ver en catálogo <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div></article>
+  </div>
+</section>
+<section class="sm3-home-section" aria-labelledby="sm3-pasos">
+  <div class="sm3-section-head"><h2 id="sm3-pasos">Tu pedido en tres pasos</h2></div>
+  <div class="sm3-three">
+    <article class="card sm3-step"><span>01</span><h3>Elige tus bidones</h3><p>Selecciona el formato y la cantidad.</p></article>
+    <article class="card sm3-step"><span>02</span><h3>Completa tus datos</h3><p>Indica cómo podemos contactarte y dónde recibirás el pedido.</p></article>
+    <article class="card sm3-step"><span>03</span><h3>Coordina por WhatsApp</h3><p>Envía tu solicitud y confirma disponibilidad y entrega con la empresa.</p></article>
+  </div>
+</section>
+<section class="sm3-volume"><div><h2>¿Necesitas más de 10 bidones?</h2><p>Consulta precios especiales por volumen, sujetos a confirmación de San Miguel.</p></div><a href="{% url 'productos:catalogo_publico' %}" class="btn btn-primary">Preparar mi solicitud</a></section>
 
 {% endif %}
 

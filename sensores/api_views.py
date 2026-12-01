@@ -19,17 +19,68 @@ from .api_serializers import (
 #   API REST EXISTENTE (lista / detalle sensores y reglas)
 # ============================================================
 
+
+# SEGURIDAD API - PLANTA SAN MIGUEL
+from rest_framework.permissions import BasePermission, SAFE_METHODS
+
+
+def usuario_admin_iot(user):
+    return (
+        user.is_authenticated
+        and user.is_active
+        and (
+            user.is_superuser
+            or getattr(user, "rol", None) == "ADMIN"
+        )
+    )
+
+
+class PermisoAdminIoT(BasePermission):
+    def has_permission(self, request, view):
+        return usuario_admin_iot(request.user)
+
+
+class PermisoConsultaIoT(BasePermission):
+    def has_permission(self, request, view):
+        user = request.user
+
+        if not user.is_authenticated or not user.is_active:
+            return False
+
+        return (
+            request.method in SAFE_METHODS
+            and (
+                usuario_admin_iot(user)
+                or getattr(user, "rol", None)
+                in ("GERENTE", "OPERARIO")
+            )
+        )
+
+
+class PermisoSensorIoT(BasePermission):
+    def has_permission(self, request, view):
+        if request.method in SAFE_METHODS:
+            return PermisoConsultaIoT().has_permission(
+                request, view
+            )
+
+        return usuario_admin_iot(request.user)
+
+
 class SensorListAPIView(generics.ListAPIView):
+    permission_classes = [PermisoConsultaIoT]
     queryset = Sensor.objects.all()
     serializer_class = SensorSerializer
 
 
 class SensorDetailAPIView(generics.RetrieveUpdateAPIView):
+    permission_classes = [PermisoSensorIoT]
     queryset = Sensor.objects.all()
     serializer_class = SensorSerializer
 
 
 class ReglaControlListCreateAPIView(generics.ListCreateAPIView):
+    permission_classes = [PermisoAdminIoT]
     queryset = ReglaControl.objects.all()
     serializer_class = ReglaControlSerializer
 
@@ -39,6 +90,7 @@ class RegistrarLecturaAPIView(APIView):
     POST /api/iot/lecturas/
     (API antigua que ya usas, la dejamos por compatibilidad)
     """
+    permission_classes = [PermisoAdminIoT]
     def post(self, request):
         serializer = LecturaSensorSerializer(data=request.data)
 
@@ -84,6 +136,7 @@ class RegistrarLecturaESP32APIView(APIView):
       "ph": null
     }
     """
+    permission_classes = [PermisoAdminIoT]
 
     def post(self, request):
         serializer = LecturaESP32Serializer(data=request.data)
@@ -162,6 +215,7 @@ class SensoresDashboardAPIView(APIView):
     Mini-dashboard JSON con resumen por sensor_id del ESP32.
     Sirve para pruebas rápidas y para tu informe.
     """
+    permission_classes = [PermisoConsultaIoT]
 
     def get(self, request):
         from django.db.models import Max, Avg, Count

@@ -15,7 +15,7 @@ class NotificacionListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return Notificacion.objects.filter(
-            usuario=self.request.user
+            usuario=self.request.user, activo=True
         ).order_by("-created_at")
         # asumiendo que BaseModel tiene created_at
 

@@ -53,7 +53,7 @@ def run(private, pg_bin):
 
     env = os.environ.copy()
     env.update(MQTT_HOST="127.0.0.1", MQTT_PORT=str(port()), MQTT_TOPIC="qa/lecturas",
-               MQTT_USERNAME="", MQTT_PASSWORD="", PYTHONUNBUFFERED="1")
+               MQTT_USERNAME="", MQTT_PASSWORD="", MQTT_CA_FILE="", PYTHONUNBUFFERED="1")
     mqtt_port = int(env["MQTT_PORT"])
     broker = Path(os.environ["ProgramFiles"]) / "mosquitto/mosquitto.exe"
     config = private / "broker.conf"
@@ -70,8 +70,14 @@ def run(private, pg_bin):
 
     with process([str(broker), "-c", str(config)], env, private / "broker.log"):
         wait_for(broker_ready)
+        publish.single(env["MQTT_TOPIC"], '{"nivel_pct":99,"contador_ir":1000}', retain=True,
+                       hostname="127.0.0.1", port=mqtt_port)
         with process([sys.executable, "-B", "manage.py", "mqtt_listener"], env, listener_log):
             wait_for(lambda: b"Suscrito a qa/lecturas" in listener_log.read_bytes())
+            wait_for(lambda: b"Mensaje retenido omitido" in listener_log.read_bytes())
+            tank.refresh_from_db()
+            if tank.nivel_agua == 99:
+                raise RuntimeError("Se aplicó telemetría retenida.")
             def reading_saved():
                 publish.single(env["MQTT_TOPIC"], '{"nivel_pct":45}', qos=1,
                                hostname="127.0.0.1", port=mqtt_port)
@@ -97,12 +103,23 @@ def run(private, pg_bin):
     cfg = settings.DATABASES["default"]
     env["PGPASSWORD"] = cfg["PASSWORD"]
     conn = ["-w", "-h", "127.0.0.1", "-p", str(cfg["PORT"]), "-U", cfg["USER"]]
+    from db_operacion import run as respaldar
+    from zipfile import ZipFile
+    settings.MEDIA_ROOT.mkdir(exist_ok=True)
+    muestra = settings.MEDIA_ROOT / "muestra_qa.txt"
+    muestra.write_bytes(b"Planta San Miguel QA")
+    carpeta = private / "respaldos"
+    respaldar("respaldo", carpeta_respaldos=carpeta)
+    dump, = carpeta.glob("*/*.dump")
+    with ZipFile(dump.with_name("media.zip")) as archivos:
+        if archivos.read(muestra.name) != muestra.read_bytes():
+            raise RuntimeError("El respaldo multimedia no coincide.")
     archive = private / "qa.dump"
+    os.link(dump, archive)
     with (private / "restauracion.log").open("wb") as log:
         def pg(tool, *args):
             subprocess.run([str(pg_bin / (tool + ".exe")), *conn, *args], env=env,
                            check=True, stdout=log, stderr=log)
-        pg("pg_dump", "-Fc", "-f", str(archive), cfg["NAME"])
         pg("createdb", "qa_recuperada")
         pg("pg_restore", "--exit-on-error", "--single-transaction", "-d", "qa_recuperada", str(archive))
     result = subprocess.check_output([str(pg_bin / "psql.exe"), *conn, "-XAt", "-d",

@@ -111,7 +111,7 @@
             <div class="mb-2">
                 <span class="fw-semibold">pH calibrado:</span>
 
-                <span id="ph-{{ estanque.id }}">
+                <span class="psm-reading" id="ph-{{ estanque.id }}">
                     {% if estanque.ph_calibrado and estanque.ph_actual != None %}
                         {{ estanque.ph_actual|floatformat:2 }}
                     {% else %}
@@ -187,7 +187,7 @@
 
               <div class="mb-3">
                 <span class="fw-semibold">Nivel estimado:</span>
-                <span id="pct-{{ estanque.id }}">
+                <span class="psm-reading" id="pct-{{ estanque.id }}">
                   {{ estanque.nivel_porcentaje|default:"-" }}
                 </span>%
 
@@ -227,8 +227,8 @@
     <h5>Inventario oficial de productos terminados</h5>
     <p class="text-muted">Existencias en bodega central. Producción y ventas actualizan este inventario.</p>
     <div class="row g-3">
-      <div class="col-6"><span>Bidones 10 L</span><div class="h3" id="oficial10">{{ stock_comercial.stock_10|default_if_none:"—" }}</div></div>
-      <div class="col-6"><span>Bidones 20 L</span><div class="h3" id="oficial20">{{ stock_comercial.stock_20|default_if_none:"—" }}</div></div>
+      <div class="col-6"><span>Bidones 10 L</span><div class="h3 psm-kpi" id="oficial10">{{ stock_comercial.stock_10|default_if_none:"—" }}</div></div>
+      <div class="col-6"><span>Bidones 20 L</span><div class="h3 psm-kpi" id="oficial20">{{ stock_comercial.stock_20|default_if_none:"—" }}</div></div>
     </div>
     <p class="text-danger small" id="oficialError">{{ stock_comercial.error }}</p>
     <a class="btn btn-outline-primary btn-sm" href="{% url 'inventario_producto_dashboard' %}">Consultar inventario oficial</a>

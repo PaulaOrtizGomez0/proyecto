@@ -8,8 +8,7 @@
             {% if producto.image %}
                 <img src="{{ producto.image.url }}" class="card-img-top" alt="{{ producto.nombre }}">
             {% else %}
-                <img src="https://via.placeholder.com/600x350?text=Sin+imagen"
-                     class="card-img-top" alt="Sin imagen">
+                <div class="text-center p-4 text-secondary">Sin imagen</div>
             {% endif %}
         </div>
     </div>
@@ -30,10 +29,10 @@
         </p>
 
         <p class="fs-4 fw-bold mb-1">
-            $ {{ producto.precio_lista }} CLP
+            $ {{ producto.precio_lista|floatformat:"0g" }} CLP
         </p>
         <p class="text-muted mb-3">
-            Presentación: {{ producto.presentacion_litros }} litros.
+            Presentación: {{ producto.presentacion_litros|floatformat:"0" }} litros.
         </p>
 
         <form method="post"

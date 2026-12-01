@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+
+{% block title %}Mantenimiento | Planta San Miguel{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-tools text-primary"></i>
+            Gestión de mantenimiento
+        </h1>
+        <p class="text-muted mb-0">
+            Control preventivo de los componentes de purificación.
+        </p>
+    </div>
+
+    {% if puede_registrar %}
+    <a href="{% url 'mantenimiento:registrar' %}?origen={{ origen }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i>
+        Registrar mantención
+    </a>
+    {% endif %}
+</div>
+
+<div class="mb-4">
+    <div class="btn-group">
+        <a href="?origen=REAL"
+           class="btn {% if origen == 'REAL' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            Registros reales
+        </a>
+        <a href="?origen=SIMULADO"
+           class="btn {% if origen == 'SIMULADO' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            Simulación
+        </a>
+    </div>
+</div>
+
+{% if origen == "SIMULADO" %}
+<div class="alert alert-warning">
+    <i class="bi bi-info-circle"></i>
+    Estás consultando datos simulados.
+    Estos registros no modifican el calendario real.
+</div>
+{% endif %}
+
+<div class="row row-cols-2 row-cols-lg-3 g-3 mb-4">
+
+    <div class="col">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted">Componentes</div>
+                <div class="fs-2 fw-bold text-primary">
+                    {{ resumen.total }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted">Al día</div>
+                <div class="fs-2 fw-bold text-success">
+                    {{ resumen.al_dia }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted">Próximas</div>
+                <div class="fs-2 fw-bold text-warning">
+                    {{ resumen.proximas }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted">Vencen hoy</div>
+                <div class="fs-2 fw-bold text-danger">
+                    {{ resumen.vence_hoy }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted">Vencidas</div>
+                <div class="fs-2 fw-bold text-danger">
+                    {{ resumen.vencidas }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted">Sin historial</div>
+                <div class="fs-2 fw-bold text-secondary">
+                    {{ resumen.sin_historial }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% if resumen.sin_historial %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle-fill"></i>
+    Existen {{ resumen.sin_historial }} componentes sin una
+    mantención preventiva registrada.
+    Ingresa sus antecedentes para activar el calendario.
+</div>
+{% endif %}
+
+<h2 class="h5 fw-bold mb-3">
+    <i class="bi bi-calendar-check"></i>
+    Calendario preventivo
+</h2>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
+
+    {% for item in resumen.componentes %}
+
+    <div class="col">
+        <div class="card shadow-sm h-100 border-start border-4 border-{{ item.color }}">
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-muted">
+                        {{ item.componente.codigo }}
+                        · Etapa {{ item.componente.etapa.orden }}
+                    </span>
+
+                    <span class="badge text-bg-{{ item.color }}">
+                        {% if item.estado == "AL_DIA" %}
+                            Al día
+                        {% elif item.estado == "PROXIMA" %}
+                            Próxima
+                        {% elif item.estado == "PRIORITARIA" %}
+                            Prioritaria
+                        {% elif item.estado == "VENCE_HOY" %}
+                            Vence hoy
+                        {% elif item.estado == "VENCIDA" %}
+                            Vencida
+                        {% else %}
+                            Sin historial
+                        {% endif %}
+                    </span>
+                </div>
+
+                <h3 class="h6 fw-bold mb-3">
+                    {{ item.componente.nombre }}
+                </h3>
+
+                <div class="small text-muted">
+                    Frecuencia preventiva
+                </div>
+
+                <div class="fw-semibold mb-3">
+                    Cada {{ item.componente.frecuencia_meses }} meses
+                </div>
+
+                <div class="small text-muted">
+                    Última mantención preventiva
+                </div>
+
+                <div class="fw-semibold mb-3">
+                    {{ item.ultima_mantencion|date:"d/m/Y"|default:"Sin registro" }}
+                </div>
+
+                <div class="small text-muted">
+                    Próxima mantención
+                </div>
+
+                <div class="fw-semibold">
+                    {{ item.proxima_mantencion|date:"d/m/Y"|default:"Por definir" }}
+                </div>
+
+                <hr>
+
+                <div class="text-center py-2">
+
+                    {% if item.estado == "SIN_HISTORIAL" %}
+
+                        <div class="text-secondary">
+                            <i class="bi bi-calendar-x fs-3"></i>
+                        </div>
+                        <div class="small text-muted">
+                            Pendiente de registro inicial
+                        </div>
+
+                    {% elif item.estado == "VENCIDA" %}
+
+                        <div class="fs-1 fw-bold text-danger">
+                            {{ item.dias_atraso }}
+                        </div>
+                        <div class="text-danger">
+                            Días de atraso
+                        </div>
+
+                    {% elif item.estado == "VENCE_HOY" %}
+
+                        <div class="fs-3 fw-bold text-danger">
+                            ¡Hoy!
+                        </div>
+                        <div class="text-danger">
+                            Mantención requerida
+                        </div>
+
+                    {% else %}
+
+                        <div class="fs-1 fw-bold text-{{ item.color }}">
+                            {{ item.dias_restantes }}
+                        </div>
+                        <div class="small text-muted">
+                            Días restantes
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-transparent border-0 pb-3">
+
+                <a href="{% url 'mantenimiento:historial' item.componente.codigo %}?origen={{ origen }}"
+                   class="btn btn-outline-primary btn-sm w-100">
+                    <i class="bi bi-clock-history"></i>
+                    Ver historial
+                </a>
+
+                {% if puede_registrar %}
+
+                <a href="{% url 'mantenimiento:configurar' item.componente.codigo %}"
+                   class="btn btn-outline-secondary btn-sm w-100 mt-2">
+                    <i class="bi bi-gear"></i>
+                    Configurar frecuencia
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+
+    {% empty %}
+
+    <div class="col">
+        <p class="text-muted">
+            No existen componentes habilitados.
+        </p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-header bg-white">
+        <h2 class="h5 fw-bold mb-0">
+            <i class="bi bi-journal-check"></i>
+            Últimas mantenciones
+        </h2>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Componentes</th>
+                    <th>Responsable</th>
+                    <th>Costo CLP</th>
+                    <th>Estado financiero</th>
+                    {% if puede_registrar %}
+                    <th>Acciones</th>
+                    {% endif %}
+
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for mantencion in mantenciones_recientes %}
+
+                <tr>
+                    <td>{{ mantencion.fecha|date:"d/m/Y" }}</td>
+
+                    <td>{{ mantencion.get_tipo_display }}</td>
+
+                    <td>
+                        {% for detalle in mantencion.detalles.all %}
+                            {{ detalle.componente.codigo }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                    </td>
+
+                    <td>
+                        {{ mantencion.responsable.username|default:"Sin identificar" }}
+                    </td>
+
+                    <td>
+                        {% if mantencion.costo_total is not None %}
+                            ${{ mantencion.costo_total|floatformat:"0" }}
+                        {% else %}
+                            Sin registrar
+                        {% endif %}
+                    </td>
+
+<td>
+{% if mantencion.gasto_financiero_id %}
+
+    <span class="badge text-bg-success">
+        Gasto vinculado
+    </span>
+
+    <div class="small mt-1">
+        {{ mantencion.gasto_financiero.get_estado_display }}
+    </div>
+
+    <div class="small text-muted">
+        Gasto #{{ mantencion.gasto_financiero_id }}
+    </div>
+
+{% elif not mantencion.activo %}
+
+    <span class="badge text-bg-secondary">
+        Anulada
+    </span>
+
+{% elif mantencion.tipo == "ANTECEDENTE" %}
+
+    <span class="badge text-bg-secondary">
+        Antecedente
+    </span>
+
+{% elif mantencion.costo_total > 0 %}
+
+    <span class="badge text-bg-secondary">
+        Sin gasto asociado
+    </span>
+
+{% else %}
+
+    <span class="text-muted small">
+        Sin costo registrado o costo cero
+    </span>
+
+{% endif %}
+
+{% if user.is_superuser or user.rol == "ADMIN" %}
+
+    {% if mantencion.gasto_financiero_id %}
+
+        <a href="{% url 'mantenimiento:finanzas' mantencion.pk %}"
+           class="btn btn-outline-primary btn-sm mt-2">
+            <i class="bi bi-wallet2"></i>
+            Ver gasto
+        </a>
+
+    {% elif mantencion.activo and mantencion.costo_total > 0 and mantencion.tipo != "ANTECEDENTE" %}
+
+        <a href="{% url 'mantenimiento:finanzas' mantencion.pk %}"
+           class="btn btn-outline-primary btn-sm mt-2">
+            <i class="bi bi-wallet2"></i>
+            Gestionar gasto
+        </a>
+
+    {% endif %}
+
+{% endif %}
+</td>
+                    {% if puede_registrar %}
+                    <td>
+                        {% if mantencion.activo and not mantencion.gasto_financiero_id %}
+                        <a href="{% url 'mantenimiento:anular' mantencion.pk %}"
+                           class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-x-circle"></i> Anular
+                        </a>
+                        {% else %}
+                        <span class="text-muted small">Restringida</span>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="{% if puede_registrar %}7{% else %}6{% endif %}" class="text-center text-muted py-4">
+                        No existen mantenciones registradas.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

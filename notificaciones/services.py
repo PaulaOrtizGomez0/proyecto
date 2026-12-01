@@ -39,7 +39,7 @@ def marcar_notificaciones_como_leidas(usuario) -> int:
     """
     Marca todas las notificaciones no leídas del usuario como leídas.
     """
-    qs = Notificacion.objects.filter(usuario=usuario, leida=False)
+    qs = Notificacion.objects.filter(usuario=usuario, leida=False, activo=True)
     ahora = timezone.now()
     count = qs.count()
     if count:

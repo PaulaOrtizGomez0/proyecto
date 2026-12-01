@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar mantención | San Miguel{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-tools text-primary"></i>
+            Registrar mantención
+        </h1>
+        <p class="text-muted">
+            Selecciona los filtros intervenidos y registra el trabajo realizado.
+        </p>
+    </div>
+
+    <a href="{% url 'mantenimiento:dashboard' %}?origen={{ origen_regreso }}"
+       class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+</div>
+
+{{ frecuencias_filtros|json_script:"frecuenciasFiltros" }}
+
+<form method="post" id="formMantencion"
+    {% if origen_fijado %}
+        action="{% url 'mantenimiento:registrar' %}?origen={{ origen_fijado }}"
+    {% endif %}>
+
+    {% csrf_token %}
+
+    {% if form.errors %}
+    <div class="alert alert-danger">
+        <strong>Revisa los datos ingresados.</strong>
+        {{ form.errors }}
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+
+        <div class="col-lg-5">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white">
+                    <h2 class="h5 fw-bold mb-0">
+                        <i class="bi bi-ui-checks"></i>
+                        Filtros intervenidos
+                    </h2>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+
+                        <button type="button"
+                                id="seleccionarTodos"
+                                class="btn btn-outline-primary btn-sm">
+                            Seleccionar todos
+                        </button>
+
+                        <span id="contadorFiltros"
+                              class="badge text-bg-primary">
+                            0 seleccionados
+                        </span>
+
+                    </div>
+
+                    {% for opcion in form.componentes %}
+
+                    <label class="d-flex align-items-center gap-3 border rounded p-3 mb-2 filtro-opcion">
+
+                        {{ opcion.tag }}
+
+                        <span>{{ opcion.choice_label }}</span>
+
+                    </label>
+
+                    {% endfor %}
+
+                    <div class="form-text">
+                        Puedes registrar una mantención individual
+                        o general en una sola operación.
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-7">
+
+            <div class="card border-0 shadow-sm mb-3">
+
+                <div class="card-header bg-white">
+                    <h2 class="h5 fw-bold mb-0">
+                        <i class="bi bi-clipboard-check"></i>
+                        Datos de la mantención
+                    </h2>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Fecha de mantención
+                            </label>
+                            {{ form.fecha }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Tipo de mantención
+                            </label>
+                            {{ form.tipo }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Trabajo realizado
+                            </label>
+                            {{ form.accion }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Origen del registro
+                            </label>
+                            {{ form.origen }}
+    {% if origen_fijado %}
+        <div class="form-text">
+            Origen establecido desde el dashboard.
+            Para cambiarlo, vuelve al dashboard.
+        </div>
+    {% endif %}
+                        </div>
+
+                        <div class="col-12">
+
+                            <div class="border rounded p-3 bg-light">
+
+                                <div class="form-check">
+                                    {{ form.reinicia_ciclo }}
+
+                                    <label class="form-check-label fw-semibold"
+                                           for="{{ form.reinicia_ciclo.id_for_label }}">
+                                        Reiniciar calendario preventivo
+                                    </label>
+                                </div>
+
+                                <div class="form-text">
+                                    Activa esta opción solamente cuando
+                                    la intervención cumpla con la mantención
+                                    preventiva correspondiente.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">
+                                Repuestos utilizados
+                            </label>
+                            {{ form.repuestos_utilizados }}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">
+                                Costo total de la mantención (CLP)
+                            </label>
+                            {{ form.costo_total }}
+
+                            <div class="form-text">
+                                Ingresa el costo total de la intervención,
+                                no el costo por cada filtro.
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">
+                                Observaciones
+                            </label>
+                            {{ form.observaciones }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="card border-primary shadow-sm mb-3">
+
+                <div class="card-body">
+
+                    <h2 class="h6 fw-bold text-primary">
+                        <i class="bi bi-calendar-check"></i>
+                        Resumen de la intervención
+                    </h2>
+
+                    <div class="row g-3 mt-1">
+
+                        <div class="col-6">
+                            <div class="small text-muted">
+                                Registrado por
+                            </div>
+                            <div class="fw-semibold">
+                                {{ user.get_full_name|default:user.username }}
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="small text-muted">
+                                Filtros seleccionados
+                            </div>
+                            <div class="fw-bold fs-4"
+                                 id="totalSeleccionados">0</div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="small text-muted">
+                                Costo total
+                            </div>
+                            <div class="fw-bold fs-4"
+                                 id="resumenCosto">Sin registrar</div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="small text-muted">
+                                Próxima mantención referencial
+                            </div>
+                            <div class="fw-bold text-success fs-5"
+                                 id="proximaFecha">Sin cambio</div>
+                        </div>
+
+                    </div>
+
+                    <div class="form-text mt-3">
+                        Las fechas consideran la frecuencia de cada filtro.
+        Son estimaciones si esta intervenci&oacute;n pasa a ser
+        la &uacute;ltima mantenci&oacute;n que reinicia su ciclo.
+        El servidor determinar&aacute; el vencimiento definitivo.
+                    </div>
+
+                    <div id="avisoSimulacion"
+                         class="alert alert-warning mt-3 mb-0 d-none">
+                        Registro simulado: no modificará el calendario real.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <button type="submit"
+                    id="guardarMantencion"
+                    class="btn btn-success btn-lg w-100">
+                <i class="bi bi-check-circle"></i>
+                Guardar mantención
+            </button>
+
+        </div>
+
+    </div>
+
+</form>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filtro-opcion {
+        cursor: pointer;
+        transition: background-color .15s;
+    }
+
+    .filtro-opcion:hover {
+        background-color: #eef5ff;
+    }
+
+    .filtro-opcion:has(input:checked) {
+        background-color: #e8f2ff;
+        border-color: #0d6efd !important;
+    }
+
+    .filtro-opcion input {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const filtros = Array.from(
+        document.querySelectorAll('input[name="componentes"]')
+    );
+
+    const frecuencias = JSON.parse(
+        document.getElementById("frecuenciasFiltros").textContent
+    );
+
+    const todos = document.getElementById("seleccionarTodos");
+    const fecha = document.getElementById("id_fecha");
+    const costo = document.getElementById("id_costo_total");
+    const reinicio = document.getElementById("id_reinicia_ciclo");
+    const tipo = document.getElementById("id_tipo");
+    const accion = document.getElementById("id_accion");
+    const origen = document.getElementById("id_origen");
+    const guardar = document.getElementById("guardarMantencion");
+
+    function actualizarResumen() {
+
+        const cantidad = filtros.filter(f => f.checked).length;
+
+        document.getElementById("contadorFiltros").textContent =
+            cantidad + " de " + filtros.length;
+
+        document.getElementById("totalSeleccionados").textContent =
+            cantidad;
+
+        todos.textContent = cantidad === filtros.length
+            ? "Deseleccionar todos"
+            : "Seleccionar todos";
+
+        guardar.disabled = cantidad === 0;
+
+        const antecedente = tipo.value === "ANTECEDENTE";
+
+        costo.disabled = antecedente;
+
+        document.getElementById("resumenCosto").textContent =
+            antecedente || costo.value === ""
+                ? "Sin registrar"
+                : "$" + Number(costo.value).toLocaleString("es-CL");
+
+        const inspeccion =
+            tipo.value === "INSPECCION" ||
+            accion.value === "INSPECCION";
+
+        if (inspeccion) {
+            reinicio.checked = false;
+        }
+
+        reinicio.disabled = inspeccion;
+
+
+        const resumenFechas = document.getElementById("proximaFecha");
+
+        resumenFechas.textContent = "";
+
+        if (reinicio.checked && fecha.value && cantidad > 0) {
+
+            const [anio, mes, dia] = fecha.value.split("-").map(Number);
+
+            filtros.filter(f => f.checked).forEach(filtro => {
+
+                const datos = frecuencias[filtro.value];
+
+                if (!datos) {
+                    return;
+                }
+
+                const meses = Number(datos.meses);
+
+                const destino = new Date(
+                    anio,
+                    mes - 1 + meses,
+                    1
+                );
+
+                const ultimoDia = new Date(
+                    destino.getFullYear(),
+                    destino.getMonth() + 1,
+                    0
+                ).getDate();
+
+                destino.setDate(Math.min(dia, ultimoDia));
+
+                const linea = document.createElement("div");
+
+                linea.className = "small mb-1";
+
+                linea.textContent =
+                    datos.codigo + ": " +
+                    destino.toLocaleDateString("es-CL") +
+                    " (" + meses + " meses)";
+
+                resumenFechas.appendChild(linea);
+
+            });
+
+        } else {
+
+            resumenFechas.textContent = "Sin cambio";
+
+        }
+
+        document.getElementById("avisoSimulacion")
+            .classList.toggle(
+                "d-none",
+                origen.value !== "SIMULADO"
+            );
+
+    }
+
+    todos.addEventListener("click", function () {
+
+        const marcar = !filtros.every(f => f.checked);
+
+        filtros.forEach(f => f.checked = marcar);
+
+        actualizarResumen();
+
+    });
+
+    document.getElementById("formMantencion")
+        .addEventListener("change", actualizarResumen);
+
+    costo.addEventListener("input", actualizarResumen);
+
+    document.getElementById("formMantencion")
+        .addEventListener("submit", function (event) {
+
+            if (!filtros.some(f => f.checked)) {
+                event.preventDefault();
+                return;
+            }
+
+            guardar.disabled = true;
+            guardar.textContent = "Guardando mantención...";
+
+        });
+
+    actualizarResumen();
+
+});
+</script>
+
+{% endblock %}

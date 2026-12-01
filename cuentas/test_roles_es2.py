@@ -55,7 +55,13 @@ class PermisosRolesES2Test(TestCase):
             reverse("usuarios_list")
         )
 
-        self.assertEqual(respuesta.status_code, 403)
+        self.assertContains(respuesta, "Usuarios del sistema")
+        self.assertNotContains(respuesta, reverse("usuario_create"))
+        for name, args in [("usuario_create", []), ("usuario_update", [self.gerente.pk]),
+                           ("usuario_delete", [self.gerente.pk])]:
+            with self.subTest(name=name):
+                self.assertEqual(self.client.post(reverse(name, args=args)).status_code, 403)
+
 
     def test_operario_no_accede_panel_admin(self):
 

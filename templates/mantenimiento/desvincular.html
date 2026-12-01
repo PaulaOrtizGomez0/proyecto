@@ -1,0 +1,272 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Desvincular gasto | San Miguel{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-link-45deg text-warning"></i>
+            Desvincular gasto financiero
+        </h1>
+
+        <p class="text-muted mb-0">
+            Mantención #{{ mantencion.pk }}
+        </p>
+    </div>
+
+    <a href="{% url 'mantenimiento:finanzas' mantencion.pk %}"
+       class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+
+</div>
+
+{% if mantencion.origen == "SIMULADO" %}
+
+<div class="alert alert-warning">
+    <i class="bi bi-info-circle"></i>
+    Registro simulado. Las finanzas reales no serán afectadas.
+</div>
+
+{% endif %}
+
+{% if form.errors %}
+
+<div class="alert alert-danger">
+    {{ form.errors }}
+</div>
+
+{% endif %}
+
+{% if puede_desvincular %}
+
+<div class="row g-4">
+
+    <div class="col-lg-5">
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-header bg-white">
+                <h2 class="h5 fw-bold mb-0">
+                    Información financiera
+                </h2>
+            </div>
+
+            <div class="card-body">
+
+                <div class="text-muted small">Gasto asociado</div>
+
+                <div class="fw-bold mb-3">
+                    #{{ gasto.pk }} - {{ gasto.concepto }}
+                </div>
+
+                <div class="text-muted small">Monto original</div>
+
+                <div class="fs-2 fw-bold text-primary mb-3">
+                    ${{ gasto.monto|floatformat:"0g" }}
+                </div>
+
+                <div class="text-muted small">Estado financiero</div>
+
+                <div class="fw-semibold mb-3">
+                    {{ gasto.get_estado_display }}
+                </div>
+
+                <div class="text-muted small">Fecha de devengo</div>
+
+                <div class="fw-semibold mb-3">
+                    {{ gasto.fecha_devengo|date:"d/m/Y" }}
+                </div>
+
+                {% if gasto.fecha_pago %}
+
+                <div class="text-muted small">Fecha de pago</div>
+
+                <div class="fw-semibold mb-3">
+                    {{ gasto.fecha_pago|date:"d/m/Y" }}
+                </div>
+
+                {% endif %}
+
+                <hr>
+
+                <div class="text-muted small">
+                    Variación de los gastos operacionales
+                </div>
+
+                <div class="fs-3 fw-bold text-success">
+                    $0
+                </div>
+
+                <p class="small text-muted mb-0">
+                    El gasto conservará su monto y estado original.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-7">
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-header bg-white">
+
+                <h2 class="h5 fw-bold mb-0">
+                    Confirmar desvinculación
+                </h2>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="alert alert-warning">
+
+                    <strong>
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Atención
+                    </strong>
+
+                    <p class="mb-0 mt-2">
+                        Esta operación eliminará únicamente la asociación
+                        entre la mantención y el gasto financiero.
+                        No eliminará el gasto ni modificará su estado
+                        de pago.
+                    </p>
+
+                </div>
+
+                <form method="post" id="formDesvincular">
+
+                    {% csrf_token %}
+
+                    {{ form.gasto_esperado_id }}
+
+                    <div class="mb-3">
+
+                        <label class="form-label fw-semibold"
+                               for="{{ form.motivo.id_for_label }}">
+                            Motivo de la desvinculación
+                        </label>
+
+                        {{ form.motivo }}
+
+                        <div class="form-text">
+                            El motivo quedará registrado en auditoría.
+                            Máximo 1000 caracteres.
+                        </div>
+
+                    </div>
+
+                    <div class="form-check mb-4">
+
+                        {{ form.confirmar }}
+
+                        <label class="form-check-label"
+                               for="{{ form.confirmar.id_for_label }}">
+
+                            Confirmo que deseo desvincular el gasto
+                            sin eliminarlo ni modificar su estado de pago.
+
+                        </label>
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <button type="submit"
+                                id="btnDesvincular"
+                                class="btn btn-warning">
+
+                            <i class="bi bi-link-45deg"></i>
+                            Desvincular gasto
+
+                        </button>
+
+                        <a href="{% url 'mantenimiento:finanzas' mantencion.pk %}"
+                           class="btn btn-outline-secondary">
+
+                            Cancelar
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+
+    <strong>Desvinculación no disponible.</strong>
+
+    {% if not mantencion.activo %}
+
+        La mantención se encuentra anulada.
+
+    {% else %}
+
+        La mantención no tiene un gasto financiero asociado.
+
+    {% endif %}
+
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const formulario = document.getElementById("formDesvincular");
+
+    if (!formulario) {
+        return;
+    }
+
+    const motivo = document.getElementById("id_motivo");
+    const confirmar = document.getElementById("id_confirmar");
+    const boton = document.getElementById("btnDesvincular");
+
+    function actualizarBoton() {
+
+        boton.disabled = (
+            motivo.value.trim().length === 0 ||
+            motivo.value.length > 1000 ||
+            !confirmar.checked
+        );
+
+    }
+
+    motivo.addEventListener("input", actualizarBoton);
+    confirmar.addEventListener("change", actualizarBoton);
+
+    formulario.addEventListener("submit", function () {
+
+        boton.disabled = true;
+        boton.textContent = "Procesando...";
+
+    });
+
+    actualizarBoton();
+
+});
+</script>
+
+{% endblock %}

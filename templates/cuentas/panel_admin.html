@@ -1,136 +1,26 @@
 {% extends "base.html" %}
 {% block title %}Panel Administrador{% endblock %}
-
 {% block content %}
-<div class="container my-4">
-
-  <h2 class="mb-4"><i class="bi bi-speedometer2"></i> Panel Administrador</h2>
-
-  <!-- Indicadores principales -->
-  <div class="row g-3 mb-4">
-    <div class="col-md-4">
-      <div class="card shadow-sm h-100">
-        <div class="card-body">
-          <h6 class="text-muted text-uppercase small">Sensores activos</h6>
-          <p class="fs-3 mb-1">{{ sensores_activos }}/{{ total_sensores }}</p>
-          <a href="{% url 'sensores_list' %}" class="stretched-link small text-primary">
-            Ver sensores
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-md-4">
-      <div class="card shadow-sm h-100">
-        <div class="card-body">
-          <h6 class="text-muted text-uppercase small">Usuarios</h6>
-          <p class="fs-3 mb-1">{{ total_usuarios|default:"-" }}</p>
-          <a href="{% url 'usuarios_list' %}" class="stretched-link small text-primary">
-            Gestionar usuarios
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-md-4">
-      <div class="card shadow-sm h-100">
-        <div class="card-body">
-          <h6 class="text-muted text-uppercase small">Alertas abiertas</h6>
-          <p class="fs-3 mb-1 text-danger">{{ alertas_abiertas|default:"-" }}</p>
-          <a href="{% url 'alertas_list' %}" class="stretched-link small text-danger">
-            Revisar alertas
-          </a>
-        </div>
-      </div>
-    </div>
+<div class="sm3-dashboard">
+  <header class="sm3-dash-head"><div><span class="sm3-eyebrow">CENTRO DE GESTIÓN</span><h1>Vista general</h1><p class="sm3-muted">Bienvenido, {{ user.first_name|default:user.username }}.</p></div><span class="sm3-date"><i class="bi bi-calendar3" aria-hidden="true"></i> {{ hoy|date:"d/m/Y" }}</span></header>
+  <section class="sm3-dashboard-banner"><span class="sm3-eyebrow">PLANTA PURIFICADORA SAN MIGUEL</span><h2>Gestión inteligente del agua</h2><p>Supervisa sensores, usuarios y alertas desde un solo lugar.</p></section>
+  <section class="sm3-three sm3-kpis" aria-label="Indicadores principales">
+    <article class="card sm3-metric"><div class="sm3-kpi-icon"><i class="bi bi-cpu" aria-hidden="true"></i></div><div><span class="sm3-muted">Sensores habilitados</span><strong class="sm3-number">{{ sensores_activos|default_if_none:"—" }}/{{ total_sensores|default_if_none:"—" }}</strong><a href="{% url 'sensores_list' %}">Ver sensores</a></div></article>
+    <article class="card sm3-metric"><div class="sm3-kpi-icon"><i class="bi bi-people" aria-hidden="true"></i></div><div><span class="sm3-muted">Usuarios registrados</span><strong class="sm3-number">{{ total_usuarios|default_if_none:"—" }}</strong><a href="{% url 'usuarios_list' %}">Gestionar usuarios</a></div></article>
+    <article class="card sm3-metric"><div class="sm3-kpi-icon sm3-warn"><i class="bi bi-bell" aria-hidden="true"></i></div><div><span class="sm3-muted">Alertas abiertas</span><strong class="sm3-number">{{ alertas_abiertas|default_if_none:"—" }}</strong><a href="{% url 'alertas_list' %}">Revisar alertas</a></div></article>
+  </section>
+  <div class="sm3-dash-grid">
+    <section class="card sm3-panel" aria-labelledby="sm3-readings"><div class="sm3-panel-head"><div><h2 id="sm3-readings">Últimas lecturas</h2><p class="sm3-muted">Registros almacenados · no indican conexión en vivo.</p></div><a href="{% url 'sensores_list' %}">Ver sensores</a></div>
+      <div class="table-responsive sm3-table"><table class="table table-sm align-middle"><thead><tr><th scope="col">Sensor</th><th scope="col">Valor</th><th scope="col">Fecha y hora</th></tr></thead><tbody>
+      {% for l in lecturas_recientes %}<tr><td>{{ l.sensor.codigo }}</td><td>{{ l.valor|floatformat:"-3" }} {{ l.sensor.unidad }}</td><td><time>{{ l.fecha_hora|date:"d/m/Y H:i" }}</time></td></tr>{% empty %}<tr><td colspan="3" class="text-center text-muted">No hay lecturas disponibles.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+    <section class="card sm3-panel" aria-labelledby="sm3-alerts"><div class="sm3-panel-head"><div><h2 id="sm3-alerts">Alertas recientes</h2><p class="sm3-muted">Pendientes de atención</p></div><a href="{% url 'alertas_list' %}">Ver todas</a></div>
+      {% for a in ultimas_alertas %}<article class="sm3-alert-row"><span class="sm3-alert-icon {% if a.severidad == 'CRITICA' %}sm3-critical{% elif a.severidad == 'WARNING' %}sm3-warn{% endif %}"><i class="bi bi-exclamation-circle" aria-hidden="true"></i></span><div><strong>{{ a.sensor.codigo }}</strong><p>{{ a.mensaje }}</p><small>{{ a.severidad }} · {{ a.created_at|date:"d/m/Y H:i" }}</small></div></article>{% empty %}<p class="sm3-empty">No hay alertas recientes pendientes.</p>{% endfor %}
+    </section>
   </div>
-
-  <!-- Últimas lecturas -->
-  <h5 class="mt-4"><i class="bi bi-graph-up"></i> Últimas lecturas</h5>
-  <div class="card shadow-sm mb-4">
-    <div class="card-body p-0">
-      <table class="table table-sm mb-0">
-        <thead class="table-light">
-          <tr>
-            <th>Sensor</th>
-            <th>Valor</th>
-            <th>Fecha</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for l in lecturas_recientes %}
-            <tr>
-              <td>{{ l.sensor.codigo }}</td>
-              <td>{{ l.valor }} {{ l.sensor.unidad }}</td>
-              <td>{{ l.fecha_hora|date:"H:i d/m" }}</td>
-            </tr>
-          {% empty %}
-            <tr><td colspan="3" class="text-center text-muted">Sin lecturas recientes</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- Últimas alertas -->
-  <h5 class="mt-4"><i class="bi bi-bell"></i> Últimas alertas</h5>
-  <div class="card shadow-sm mb-4">
-    <div class="card-body p-0">
-      <table class="table table-sm mb-0">
-        <thead class="table-light">
-          <tr>
-            <th>Sensor</th>
-            <th>Mensaje</th>
-            <th>Severidad</th>
-            <th>Fecha</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for a in ultimas_alertas %}
-            <tr>
-              <td>{{ a.sensor.codigo }}</td>
-              <td>{{ a.mensaje }}</td>
-              <td>
-                {% if a.severidad == "CRITICA" %}
-                  <span class="badge bg-danger">{{ a.severidad }}</span>
-                {% elif a.severidad == "WARNING" %}
-                  <span class="badge bg-warning text-dark">{{ a.severidad }}</span>
-                {% else %}
-                  <span class="badge bg-info text-dark">{{ a.severidad }}</span>
-                {% endif %}
-              </td>
-              <td>{{ a.created_at|date:"H:i d/m" }}</td>
-            </tr>
-          {% empty %}
-            <tr><td colspan="4" class="text-center text-muted">Sin alertas recientes</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- Atajos -->
-  <div class="card shadow-sm">
-    <div class="card-header fw-semibold">Atajos rápidos</div>
-    <div class="card-body">
-      <a href="{% url 'ventas:ventas_pedidos' %}" class="btn btn-outline-primary btn-sm me-2"><i class="bi bi-cart"></i> Ventas</a>
-      <a href="/admin/" class="btn btn-outline-secondary btn-sm me-2">
-        <i class="bi bi-gear"></i> Django Admin
-      </a>
-      <a href="{% url 'sensores_list' %}" class="btn btn-outline-primary btn-sm me-2">
-        <i class="bi bi-cpu"></i> Sensores
-      </a>
-      <a href="{% url 'alertas_list' %}" class="btn btn-outline-danger btn-sm me-2">
-        <i class="bi bi-bell"></i> Alertas
-      </a>
-      <a href="{% url 'reglas_list' %}" class="btn btn-outline-info btn-sm me-2">
-        <i class="bi bi-sliders"></i> Reglas de monitoreo
-      </a>
-      <a href="{% url 'usuarios_list' %}" class="btn btn-outline-dark btn-sm">
-        <i class="bi bi-people"></i> Usuarios
-      </a>
-    </div>
-  </div>
-
+  <section class="card sm3-panel"><div class="sm3-panel-head"><h2>Accesos rápidos</h2></div><div class="sm3-actions sm3-quick">
+    <a href="{% url 'ventas:ventas_pedidos' %}" class="btn btn-outline-primary"><i class="bi bi-cart" aria-hidden="true"></i> Ventas</a><a href="/admin/" class="btn btn-outline-primary"><i class="bi bi-gear" aria-hidden="true"></i> Django Admin</a><a href="{% url 'sensores_list' %}" class="btn btn-outline-primary">Sensores</a><a href="{% url 'alertas_list' %}" class="btn btn-outline-primary">Alertas</a><a href="{% url 'reglas_list' %}" class="btn btn-outline-primary">Reglas de monitoreo</a><a href="{% url 'usuarios_list' %}" class="btn btn-outline-primary">Usuarios</a>
+  </div></section>
 </div>
 {% endblock %}

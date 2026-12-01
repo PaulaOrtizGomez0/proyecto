@@ -1,0 +1,152 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Configurar frecuencia | San Miguel{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-gear text-primary"></i>
+            Configuración preventiva
+        </h1>
+
+        <p class="text-muted mb-0">
+            Administración de frecuencias de mantenimiento.
+        </p>
+    </div>
+
+    <a href="{% url 'mantenimiento:dashboard' %}"
+       class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+
+</div>
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-8">
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-body">
+
+                <span class="text-muted small">
+                    {{ componente.codigo }}
+                    · Etapa {{ componente.etapa.orden }}
+                </span>
+
+                <h2 class="h5 fw-bold mt-2">
+                    {{ componente.nombre }}
+                </h2>
+
+                <hr>
+
+                <div class="text-muted">
+                    Frecuencia preventiva actual
+                </div>
+
+                <div class="display-5 fw-bold text-primary">
+                    {{ componente.frecuencia_meses }} meses
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-header bg-white">
+                <h2 class="h5 fw-bold mb-0">
+                    Modificar frecuencia
+                </h2>
+            </div>
+
+            <div class="card-body">
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        {{ form.errors }}
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-4">
+
+                        <label class="form-label fw-semibold"
+                               for="{{ form.frecuencia_meses.id_for_label }}">
+                            Nueva frecuencia preventiva (meses)
+                        </label>
+
+                        {{ form.frecuencia_meses }}
+
+                        <div class="form-text">
+                            Ingresa un valor entre 1 y 120 meses.
+                            Considera las recomendaciones del fabricante.
+                        </div>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label class="form-label fw-semibold"
+                               for="{{ form.motivo.id_for_label }}">
+                            Motivo de la modificación
+                        </label>
+
+                        {{ form.motivo }}
+
+                        <div class="form-text">
+                            El motivo quedará registrado en auditoría.
+                        </div>
+
+                    </div>
+
+                    <div class="alert alert-warning">
+
+                        <i class="bi bi-exclamation-triangle"></i>
+
+                        <strong>Importante:</strong>
+
+                        El cambio actualizará el calendario preventivo
+                        real y simulado del componente, además de sus
+                        alertas reales.
+
+                        No se eliminarán las mantenciones anteriores.
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-check-circle"></i>
+                            Guardar configuración
+
+                        </button>
+
+                        <a href="{% url 'mantenimiento:dashboard' %}"
+                           class="btn btn-outline-secondary">
+
+                            Cancelar
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
